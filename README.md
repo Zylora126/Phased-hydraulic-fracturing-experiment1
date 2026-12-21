@@ -1,1 +1,0 @@
-# Phased-hydraulic-fracturing-experiment1
