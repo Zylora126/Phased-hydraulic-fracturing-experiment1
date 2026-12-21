@@ -1,0 +1,45 @@
+{
+  "case": "v1",
+  "dolfinx": "0.10",
+  "discretization": {
+    "family": "P1",
+    "fields": ["u", "v", "p"],
+    "time": "backward_euler",
+    "phase_field": {
+      "intact": 1,
+      "broken": 0,
+      "irreversibility": "history"
+    }
+  },
+  "weight": {
+    "name": "L0",
+    "k": null,
+    "b": null
+  },
+  "coupling": "fixed_stress",
+  "material": {
+    "E": 300000000.0,
+    "nu": 0.0,
+    "porosity": 0.3,
+    "fluid_compressibility": 1e-9,
+    "permeability": 2e-12,
+    "viscosity": 0.001,
+    "alpha_m": 1.0,
+    "K_dr": "lambda+mu",
+    "plane_strain": true
+  },
+  "solver": {
+    "rel_tol": 1e-6,
+    "max_iter": 300
+  },
+  "geometry": {
+    "source": "待从文献抄入，本文件不编造尺寸",
+    "length": null,
+    "height": null
+  },
+  "runtime": {
+        "launcher": ["python3"],
+    "omp_threads": 1,
+    "timeout_s": 86400
+  }
+}

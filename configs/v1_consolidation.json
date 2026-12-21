@@ -1,0 +1,21 @@
+{
+  "case": "v1",
+  "weight": {"name": "L0"},
+  "coupling": "fixed_stress",
+  "geometry": {
+    "source": "You and Yoshioka 2023 预印本第 4.1 节：柱长 L=15 m，排水端 x=0 作用 2 MPa 压应力，x=L 固定且不排水。横向高度 1 m 只用于施加单轴约束，正文没有给出这个高度。",
+    "length": 15.0,
+    "height": 1.0,
+    "traction": 2000000.0
+  },
+  "time": {
+    "dt": 1.0,
+    "t_end": 400.0,
+    "preprint_dt": 1.0,
+    "note": "时间步与预印本第 4.1 节一致，取 1 s。扩散时间 L^2/c 约 409 s，算到 400 s 时基本模态大约还剩十分之一。"
+  },
+  "mesh": {
+    "nx": 80,
+    "ny": 2
+  }
+}

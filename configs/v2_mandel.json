@@ -1,0 +1,20 @@
+{
+  "case": "v2",
+  "weight": {"name": "L0"},
+  "coupling": "fixed_stress",
+  "geometry": {
+    "source": "Mandel 四分之一试样 [0, a] x [0, b]。材料用 ARMA 表 1（base.json）。You 2023 和 ARMA 2025 没有给 Mandel 的尺寸，这里取 a = b = 1 m，半板上的压力 F = 2 MPa·m，使平均压应力为 2 MPa。级数是 Cheng and Detournay 1988，刚性压板沉降直接用解析解作为 Dirichlet 条件。",
+    "length": 1.0,
+    "height": 1.0,
+    "force": 2000000.0
+  },
+  "time": {
+    "dt": 0.02,
+    "t_end": 2.0,
+    "note": "这组模量下 a^2/c 约 1.82 s。dt = 0.02 s 用来分辨早期的 Mandel–Cryer 压力上升，算到 2 s。"
+  },
+  "mesh": {
+    "nx": 32,
+    "ny": 16
+  }
+}

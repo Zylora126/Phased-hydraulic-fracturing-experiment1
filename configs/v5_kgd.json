@@ -1,0 +1,61 @@
+{
+  "case": "v5",
+  "weight": {"name": "Lloc"},
+  "coupling": "fixed_stress",
+  "geometry": {
+    "source": "You and Yoshioka 2023 第 4.4 节图 11。半模型 45 m×120 m，四边辊轴。上、右、下三边 p=0，左边只约束 ux。缝口在左边中点，注入表 3 的 Q 的一半。初始缝长 2 m。",
+    "length": 45.0,
+    "height": 120.0,
+    "initial_length": 2.0,
+    "injection_rate": 0.002
+  },
+  "material": {
+    "E": 1.7e10,
+    "nu": 0.2,
+    "alpha_m": 0.0,
+    "porosity": 0.0,
+    "fluid_compressibility": 0.0,
+    "permeability": 1.0e-18,
+    "viscosity": 1.0e-8,
+    "source": "表 3：E=17e9 Pa，ν=0.2，μ=1e-8 Pa·s，c_f=0。正文另取 α_m=0、φ_m=0。图 12–14(a) 的网格对照用 Km=1e-18 m²。Km=1e-19 m² 是文中逼近不透水介质的一例，并写明过低会引起水力方程不稳定；该值的两步筛选已经出现零主元和迭代振荡。"
+  },
+  "crack": {
+    "ell": 0.4,
+    "n": 2,
+    "xi": 10,
+    "Gc": 300.0,
+    "v_core": 0.0,
+    "g_floor": 1.0e-16,
+    "core_band": true,
+    "mechanics_floor": 1.0e-4,
+    "initial_aperture": 1.0e-4,
+    "alpha_closure": false,
+    "source": "ξ=10、Gc=300 N/m 来自第 4.4 节。ℓ/h=4。mechanics_floor 只垫力学刚度，不进任何 L，也不是文献给出的数。c_n 用 n=2 的 1/2。initial_aperture 和 alpha_closure 偏离 You 2023 的式 (44) 和带闭合判据的 α，理由见 v4b_sneddon_injection.json：不加时 V4b 的缝口压力只有体积平衡值的约 1%。w0=1e-4 m 只进渗透率。"
+  },
+  "mesh": {
+    "nx": 56,
+    "ny": 150,
+    "band": {"x": [0.0, 16.0], "y": [58.0, 62.0], "levels": 3},
+    "source": "图 11 的初始缝长取作 a0=2 m。a0/h=20 是图 12–14 里最粗的一档，对应 h=0.1 m。粗网格 h≈0.8 m，只在 x≤16 m、|y-60|≤2 m 的带内加密 3 次到 h=0.1 m；带子包住 10 s 时约 12.3 m 的解析半长。约 3.1 万个单元，均匀 450×1200 是 108 万个。"
+  },
+  "time": {
+    "first_dt": 0.01,
+    "first_steps": 10,
+    "dt": 0.1,
+    "t_end": 10.0,
+    "source": "前 10 步 Δt=0.01 s，之后 Δt=0.1 s。图 12–14 的横轴到 10 s。run_v5.py 用更短的 t_end 覆盖这一项：筛选到 0.02 s，扩展到 2 s。"
+  },
+  "solver": {
+    "freeze_in_step": false,
+    "freeze_source": "打开后渗透率里的缝宽和 α 的张开判据改用上一时间步的位移。只在迭代来回振荡时才打开。"
+  },
+  "phase": {
+    "max_outer": 5,
+    "source": "每个时间步里交替更新相场的次数上限。正文没有给出这个数。"
+  },
+  "aperture": {
+    "opening": "缝口上下相距一个单元的 uy 之差，对照解析全开度 w=4pL/E'",
+    "length": "式 (70)，半模型上的表面能除以式 (69) 的 G_eff",
+    "pressure": "缝口节点压力，对照 K_I=p sqrt(π L)=K_Ic"
+  }
+}

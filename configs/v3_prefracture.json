@@ -1,0 +1,50 @@
+{
+  "case": "v3",
+  "scenario": "consolidation",
+  "weight": {"name": "Lloc"},
+  "coupling": "fixed_stress",
+  "geometry": {
+    "source": "ARMA 25-498 图 1、图 4：宽 30 m、高 15 m。固结底边固定，顶边 p=0 且 σ=2 MPa；注水四边辊轴且四边 p=0。水平缝长 6 m，位于中心。正文没有给出 Δt、ℓ 和单元尺寸。",
+    "length": 30.0,
+    "height": 15.0,
+    "traction": 2000000.0
+  },
+  "crack": {
+    "x0": 12.0,
+    "x1": 18.0,
+    "y": 7.5,
+    "ell": 0.5,
+    "xi": 2,
+    "n": 2,
+    "Gc": 1.0e12,
+    "v_core": 0.0,
+    "g_floor": 1.0e-16,
+    "core_band": true,
+    "mechanics_floor": 1.0e-4,
+    "initial_aperture": 0.001,
+    "source": "6 m 和中心位置来自图 1(b)、图 4。core_band 让缝核单元节点为 0，积分点上 g=0。mechanics_floor 只进力学刚度，不进 L_loc。ℓ 不是文献给出的数。"
+  },
+  "injection": {
+    "rate": 0.1,
+    "radius": 0.05,
+    "source": "Q=0.1 m^2/s 和初始缝宽 0.001 m 来自 ARMA 25-498 第 5.3 节。半径小于一个单元时，源落到缝中心最近的单元上，积分仍等于 Q。"
+  },
+  "time": {
+    "dt": 1.0,
+    "t_end": 100.0,
+    "note": "图 2 到图 5 的横轴是 100 步。正文没有 Δt。这里取 dt=1 s，步数与图一致，时间本身不是文献值。"
+  },
+  "injection_time": {
+    "dt": 1.0,
+    "t_end": 100.0,
+    "note": "与固结同一约定：100 步，dt=1 s。Δt 不是文献值。"
+  },
+  "mesh": {
+    "nx": 120,
+    "ny": 60,
+    "note": "h=0.25 m。12 m、18 m 和 y=7.5 m 都落在节点上。单元尺寸不是文献值。"
+  },
+  "phase": {
+    "max_outer": 3
+  }
+}

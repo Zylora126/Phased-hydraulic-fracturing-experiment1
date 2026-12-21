@@ -1,0 +1,56 @@
+{
+  "case": "v5",
+  "scenario": "sneddon_injection",
+  "weight": {"name": "Lloc"},
+  "coupling": "fixed_stress",
+  "geometry": {
+    "source": "V4b：几何、材料和注入都与 V5（You and Yoshioka 2023 第 4.4 节图 11）相同，只把 G_c 取得很大，缝不扩展。半模型 45 m×120 m，初始缝长 2 m，缝口注入 Q/2。",
+    "length": 45.0,
+    "height": 120.0,
+    "initial_length": 2.0,
+    "injection_rate": 0.002
+  },
+  "material": {
+    "E": 1.7e10,
+    "nu": 0.2,
+    "alpha_m": 0.0,
+    "porosity": 0.0,
+    "fluid_compressibility": 0.0,
+    "permeability": 1.0e-18,
+    "viscosity": 1.0e-8,
+    "source": "与 V5 相同。K_m=1e-18 m² 下基质仍有少量滤失，体积平衡压力因此偏高；开度的形状误差用数值缝口压力，不受滤失影响。"
+  },
+  "crack": {
+    "ell": 0.4,
+    "n": 2,
+    "xi": 10,
+    "Gc": 1.0e12,
+    "v_core": 0.0,
+    "g_floor": 1.0e-16,
+    "core_band": true,
+    "mechanics_floor": 1.0e-4,
+    "initial_aperture": 1.0e-4,
+    "alpha_closure": false,
+    "source": "G_c=1e12 N/m 只为阻止扩展，不是文献值。initial_aperture 和 alpha_closure 偏离 You 2023：式 (44) 只用 w=h tr(ε)，α 带闭合判据。无储存、K_m 很小时，缝宽为 0 的缝核处在不排水极限，注入的流体只能挤进缝口几个单元；α_m=0 时闭合判据又让两排软缝核的中线节点只拉伸一排，储流量只计这一排，真实开度只有体积平衡值的约 1%。w0=1e-4 m 只进渗透率，不进力学和缝体积。"
+  },
+  "mesh": {
+    "nx": 56,
+    "ny": 150,
+    "band": {"x": [0.0, 16.0], "y": [58.0, 62.0], "levels": 3},
+    "source": "与 V5 同一套带状网格。粗网格 h≈0.8 m，带内加密 3 次到 h=0.1 m（y 向正好 0.1，x 向 0.1004）。ny 取偶数，y=60 m 落在节点上。"
+  },
+  "time": {
+    "first_dt": 0.01,
+    "first_steps": 10,
+    "dt": 0.1,
+    "t_end": 0.5,
+    "source": "与 V5 相同的起步步长，共 14 步。V5 的破裂约在 0.83 s，这里停在破裂前。"
+  },
+  "solver": {
+    "log_every": 10
+  },
+  "phase": {
+    "max_outer": 2,
+    "source": "缝不扩展，相场只需确认不动。"
+  }
+}

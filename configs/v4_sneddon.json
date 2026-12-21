@@ -1,0 +1,40 @@
+{
+  "case": "v4",
+  "weight": {"name": "L0"},
+  "coupling": "fixed_stress",
+  "geometry": {
+    "source": "You and Yoshioka 2023 预印本第 4.3 节和图 7。域 90 m×60 m，四边辊轴，中心水平缝 2.2 m。压力 1e5 Pa 只加在 v=0 的缝核节点上。这是给定压力的弹性张开，不求解流动。",
+    "length": 90.0,
+    "height": 60.0,
+    "half_length": 1.1,
+    "pressure": 100000.0,
+    "pressure_field": "localized"
+  },
+  "material": {
+    "E": 1.7e10,
+    "nu": 0.2,
+    "alpha_m": 0.0,
+    "porosity": 0.0,
+    "source": "第 4.3 节：E=1.7e10 Pa，ν=0.2，α_m=0，φ_m=0。不沿用表 1 的 E=3e8、ν=0、α_m=1。"
+  },
+  "crack": {
+    "ell": 0.4,
+    "n": 2,
+    "v_core": 0.0,
+    "g_floor": 1.0e-16,
+    "core_band": true,
+    "mechanics_floor": 1.0e-4,
+    "source": "缝核节点置 0，对应文中把 v=0 赋给裂缝单元。相场保持初始值，不扩展。mechanics_floor 只垫力学刚度，不进任何 L，也不是文献给出的数。ℓ=0.4 m 是 h=0.1 m 时的 4h。"
+  },
+  "mesh": {
+    "nx": 900,
+    "ny": 600,
+    "source": "h=0.1 m，使 2a0=2.2 m 落在节点上，半长上大约 11 个单元。正文说大约 20 个单元跨过初始缝即可。加密一档是 h=0.05 m，由 run_v4.py 覆盖 nx、ny。图 8 的 a0/h 和 ℓ/h 组合没有全部复现。"
+  },
+  "aperture": {
+    "one_sided_reference": "u_plus",
+    "opening_reference": "2*u_plus",
+    "effective_length": "式 (68)，c_n 用 n=2 的 1/2。他们的图用 AT1，所以 c_n 与图 8 不同。",
+    "sample": "缝上下距离一个单元的节点行。开度是这两行 uy 之差，单侧是开度的一半。"
+  }
+}
