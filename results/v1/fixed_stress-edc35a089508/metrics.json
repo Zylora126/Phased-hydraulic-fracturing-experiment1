@@ -1,0 +1,16 @@
+{
+  "n_iter": 12,
+  "pressure_l2": 0.007485840361023991,
+  "displacement_l2": 0.0006602697736711946,
+  "aperture_u_plus_l2": "",
+  "aperture_opening_l2": "",
+  "max_n_iter": 23,
+  "mean_n_iter": 12.395,
+  "max_pressure_l2": 0.029467046455814678,
+  "L0": 6.666666666666667e-09,
+  "L_3km": 3.3333333333333334e-09,
+  "L_ratio": 2.0,
+  "diffusivity": 0.5504587155963302,
+  "undrained_pressure": 1834862.3853211007,
+  "drained_end_displacement": 0.1
+}
