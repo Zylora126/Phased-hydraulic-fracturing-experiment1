@@ -1,10 +1,9 @@
-"""五个验证算例的网格工厂。
+"""Mesh factories for the five verification cases.
 
-V1、V2、V3、V4 用 dolfinx 的矩形网格。V1 的柱长来自预印本，横向高度只用来施加
-单轴约束。V2 是 Mandel 的四分之一试样。V3 用 ARMA 图 1 的 30 m×15 m。
-V4 用 You–Yoshioka 2023 图 7 的 90 m×60 m。
-V5 用第 4.4 节图 11 的半模型 45 m×120 m。缝都用相场表示，不切网格。
-mesh.band 给出时，先建粗的结构网格，再把带内的边加密 levels 次（每次边长减半）。
+V1, V2, V3, and V4 use dolfinx rectangle meshes. The V1 column length comes from the preprint, and the transverse height is used only to impose the uniaxial constraint. V2 is the Mandel quarter specimen. V3 uses the 30 m x 15 m domain of ARMA Figure 1.
+V4 uses the 90 m x 60 m domain of You-Yoshioka 2023 Figure 7.
+V5 uses the 45 m x 120 m half-model of Section 4.4, Figure 11. Cracks are represented by the phase field, and the mesh is not cut.
+When mesh.band is given, a coarse structured mesh is built first, and edges inside the band are refined levels times (each edge length is halved).
 """
 from __future__ import annotations
 
@@ -12,21 +11,21 @@ from typing import Any
 
 
 def build_mesh(cfg: dict[str, Any]):
-    """按 cfg['case'] 生成网格。dolfinx 在本函数内部导入。"""
+    """Build the mesh for cfg['case']. dolfinx is imported inside this function."""
     case = cfg.get("case")
     if case not in {"v1", "v2", "v3", "v4", "v5"}:
-        source = cfg.get("geometry", {}).get("source", "文献")
+        source = cfg.get("geometry", {}).get("source", "the literature")
         raise NotImplementedError(
-            f"算例 {case} 的网格尚未实现；几何待从 {source} 抄入。"
+            f"The mesh for case {case} is not implemented; the geometry is still to be copied from {source}."
         )
     geometry = cfg["geometry"]
     length, height = geometry.get("length"), geometry.get("height")
     if length is None or height is None:
-        raise ValueError(f"{case} 需要 geometry.length 和 geometry.height。")
+        raise ValueError(f"{case} needs geometry.length and geometry.height.")
     mesh_cfg = cfg.get("mesh") or {}
     nx, ny = mesh_cfg.get("nx"), mesh_cfg.get("ny")
     if not nx or not ny:
-        raise ValueError(f"{case} 需要 mesh.nx 和 mesh.ny。")
+        raise ValueError(f"{case} needs mesh.nx and mesh.ny.")
 
     import numpy as np
     from mpi4py import MPI
@@ -44,7 +43,7 @@ def build_mesh(cfg: dict[str, Any]):
     x_range, y_range = _band_box(band)
     coarse = min(float(length) / int(nx), float(height) / int(ny))
     for level in range(int(band["levels"])):
-        # 外扩一个当前单元，过渡单元落在带外，带内的单元尺寸一致。
+        # Expand by one current element so that transition elements lie outside the band and the band has a uniform element size.
         margin = coarse / 2 ** level
         msh.topology.create_entities(1)
         edges = mesh.locate_entities(msh, 1, lambda x: (
@@ -55,7 +54,7 @@ def build_mesh(cfg: dict[str, Any]):
 
 
 def element_size(cfg: dict[str, Any]) -> float:
-    """缝所在位置的单元边长。加密带内是粗网格边长除以 2^levels。"""
+    """Element edge length at the crack. Inside the refined band it is the coarse edge length divided by 2^levels."""
     geometry, mesh_cfg = cfg["geometry"], cfg["mesh"]
     coarse = min(float(geometry["length"]) / int(mesh_cfg["nx"]),
                  float(geometry["height"]) / int(mesh_cfg["ny"]))
@@ -70,7 +69,7 @@ def _band_box(band: dict[str, Any]) -> tuple[tuple[float, float], tuple[float, f
     x_range = tuple(float(value) for value in band["x"])
     y_range = tuple(float(value) for value in band["y"])
     if len(x_range) != 2 or len(y_range) != 2 or x_range[0] >= x_range[1] or y_range[0] >= y_range[1]:
-        raise ValueError("mesh.band 的 x、y 必须是递增的两个数。")
+        raise ValueError("mesh.band x and y must each be two increasing numbers.")
     if int(band["levels"]) < 1:
-        raise ValueError("mesh.band.levels 至少为 1。")
+        raise ValueError("mesh.band.levels must be at least 1.")
     return x_range, y_range

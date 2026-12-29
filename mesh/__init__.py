@@ -1,4 +1,4 @@
-"""算例网格。dolfinx 在 build_mesh 内部导入。"""
+"""Meshes for the verification cases. dolfinx is imported inside build_mesh."""
 
 from .factories import build_mesh
 

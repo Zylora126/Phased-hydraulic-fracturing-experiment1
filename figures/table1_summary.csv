@@ -1,0 +1,68 @@
+study,item,n_iter_mean,n_iter_max,capped_steps,pressure_metric,pressure_value,aperture_metric,aperture_value
+v1,Fixed stress,12.39,23,,final pressure_l2,0.007485840361023991,,
+v1,Monolithic,1.00,1,,final pressure_l2,0.007199250115273777,,
+v1,One pass,1.00,1,,final pressure_l2,1.0,,
+v2,Fixed stress,11.15,16,,final pressure_l2,0.011932197462872988,,
+v2,Monolithic,1.00,1,,final pressure_l2,0.011891580511593905,,
+v2,One pass,1.00,1,,final pressure_l2,2.8377668267022364e+92,,
+v3,injection-Lloc,300.00,300,100,final point_pressure (Pa),0.0003831186614147729,final scanline pressure at the crack (Pa),-4.681083e-07
+v3,injection-Lstar,61.40,131,0,final point_pressure (Pa),5936914.020315474,final scanline pressure at the crack (Pa),8.999178e+05
+v4,h0-05-ell4h-L0,1,1,,,,aperture_opening_l2,0.4417658111769208
+v4,h0-05-ell2h-L0,1,1,,,,aperture_opening_l2,0.17485399843606747
+v4,h0-05-ell1h-L0,1,1,,,,aperture_opening_l2,0.10158794205298802
+v4,h0-1-ell4h-L0,1,1,,,,aperture_opening_l2,0.6980625161438648
+v4,h0-1-ell2h-L0,1,1,,,,aperture_opening_l2,0.29402824270664807
+v4,h0-1-ell1h-L0,1,1,,,,aperture_opening_l2,0.18027563043145728
+v4,h0-05-ell4h-Lloc,1,1,,,,aperture_opening_l2,0.4417658111769208
+v4,h0-05-ell2h-Lloc,1,1,,,,aperture_opening_l2,0.17485399843606747
+v4,h0-05-ell1h-Lloc,1,1,,,,aperture_opening_l2,0.10158794205298802
+v4,h0-1-ell4h-Lloc,1,1,,,,aperture_opening_l2,0.6980625161438648
+v4,h0-1-ell2h-Lloc,1,1,,,,aperture_opening_l2,0.29402824270664807
+v4,h0-1-ell1h-Lloc,1,1,,,,aperture_opening_l2,0.18027563043145728
+v4,h0-05-ell4h-Lk-1e-1,1,1,,,,aperture_opening_l2,0.8268448562194153
+v4,h0-05-ell2h-Lk-1e-1,1,1,,,,aperture_opening_l2,0.8150055399562883
+v4,h0-05-ell1h-Lk-1e-1,1,1,,,,aperture_opening_l2,0.8080020112188097
+v4,h0-1-ell4h-Lk-1e-1,1,1,,,,aperture_opening_l2,0.7309570439764348
+v4,h0-1-ell2h-Lk-1e-1,1,1,,,,aperture_opening_l2,0.7014682619307213
+v4,h0-1-ell1h-Lk-1e-1,1,1,,,,aperture_opening_l2,0.6832316854400317
+v4,h0-05-ell4h-Lk-1e-2,1,1,,,,aperture_opening_l2,0.19592464983580415
+v4,h0-05-ell2h-Lk-1e-2,1,1,,,,aperture_opening_l2,0.2434577680388162
+v4,h0-05-ell1h-Lk-1e-2,1,1,,,,aperture_opening_l2,0.2601485022825141
+v4,h0-1-ell4h-Lk-1e-2,1,1,,,,aperture_opening_l2,0.08066852927249284
+v4,h0-1-ell2h-Lk-1e-2,1,1,,,,aperture_opening_l2,0.05493647378937556
+v4,h0-1-ell1h-Lk-1e-2,1,1,,,,aperture_opening_l2,0.099136793171401
+v4,h0-05-ell4h-Lk-1e-3,1,1,,,,aperture_opening_l2,0.3454026373056245
+v4,h0-05-ell2h-Lk-1e-3,1,1,,,,aperture_opening_l2,0.12219312940949502
+v4,h0-05-ell1h-Lk-1e-3,1,1,,,,aperture_opening_l2,0.06515387357911981
+v4,h0-1-ell4h-Lk-1e-3,1,1,,,,aperture_opening_l2,0.6094378189293299
+v4,h0-1-ell2h-Lk-1e-3,1,1,,,,aperture_opening_l2,0.25488684400153844
+v4,h0-1-ell1h-Lk-1e-3,1,1,,,,aperture_opening_l2,0.15411578365287812
+v4,h0-05-ell4h-Lk-1e-4,1,1,,,,aperture_opening_l2,0.4412559013198214
+v4,h0-05-ell2h-Lk-1e-4,1,1,,,,aperture_opening_l2,0.1747595000558883
+v4,h0-05-ell1h-Lk-1e-4,1,1,,,,aperture_opening_l2,0.10155768947952462
+v4,h0-1-ell4h-Lk-1e-4,1,1,,,,aperture_opening_l2,0.6971821344419494
+v4,h0-1-ell2h-Lk-1e-4,1,1,,,,aperture_opening_l2,0.2938571269740083
+v4,h0-1-ell1h-Lk-1e-4,1,1,,,,aperture_opening_l2,0.18021938465209156
+v4,h0-05-ell4h-Lmatch-b0,1,1,,,,aperture_opening_l2,1.0
+v4,h0-05-ell2h-Lmatch-b0,1,1,,,,aperture_opening_l2,1.0
+v4,h0-05-ell1h-Lmatch-b0,1,1,,,,aperture_opening_l2,1.0
+v4,h0-1-ell4h-Lmatch-b0,1,1,,,,aperture_opening_l2,1.0
+v4,h0-1-ell2h-Lmatch-b0,1,1,,,,aperture_opening_l2,1.0
+v4,h0-1-ell1h-Lmatch-b0,1,1,,,,aperture_opening_l2,1.0
+v4,h0-05-ell4h-Lmatch-b1,1,1,,,,aperture_opening_l2,1.0
+v4,h0-05-ell2h-Lmatch-b1,1,1,,,,aperture_opening_l2,1.0
+v4,h0-05-ell1h-Lmatch-b1,1,1,,,,aperture_opening_l2,1.0
+v4,h0-1-ell4h-Lmatch-b1,1,1,,,,aperture_opening_l2,1.0
+v4,h0-1-ell2h-Lmatch-b1,1,1,,,,aperture_opening_l2,1.0
+v4,h0-1-ell1h-Lmatch-b1,1,1,,,,aperture_opening_l2,1.0
+v4b,Lloc,300.00,300,14,final pressure (Pa),1.2229592666789935e-05,final opening_shape_l2,1.210295e+00
+v4b,Lkappa-1e-1,8.43,12,0,final pressure (Pa),527898.4506503594,final opening_shape_l2,6.681904e-02
+v4b,Lkappa-1e-2,56.86,65,0,final pressure (Pa),527889.8599266289,final opening_shape_l2,6.681904e-02
+v4b,Lkappa-1e-3,300.00,300,14,final pressure (Pa),527491.91180903,final opening_shape_l2,6.681899e-02
+v4b,Lkappa-1e-4,300.00,300,14,final pressure (Pa),293091.2346516412,final opening_shape_l2,6.679514e-02
+v4b,Lstar,34.43,40,0,final pressure (Pa),527894.0134328924,final opening_shape_l2,6.681904e-02
+v4b,Lk-1e-2,70.64,81,0,final pressure (Pa),714618.4417146088,final opening_shape_l2,3.795516e-01
+v4b,Lk-1e-3,300.00,300,14,final pressure (Pa),548353.8248910133,final opening_shape_l2,1.626746e-02
+v5,full-Lkappa-1e-1,29.81,300,2,final pressure / pressure_exact (Pa),712777.6801725082 / 400428.63189487974,final opening / opening_exact (m); length / length_exact (m),0.0007055952654650014 / 0.001073145904464011; 12.806329852960191 / 11.864552056144563
+v5,full-Lkappa-1e-2,34.87,65,0,final pressure / pressure_exact (Pa),691674.129359687 / 400428.63189487974,final opening / opening_exact (m); length / length_exact (m),0.0006956707236151272 / 0.001073145904464011; 13.016346799328867 / 11.864552056144563
+v5,full-Lstar,50.60,64,0,final pressure / pressure_exact (Pa),691644.2347852311 / 400428.63189487974,final opening / opening_exact (m); length / length_exact (m),0.0006956767199891448 / 0.001073145904464011; 13.016998514775917 / 11.864552056144563
