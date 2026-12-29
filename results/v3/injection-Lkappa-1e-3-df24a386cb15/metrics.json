@@ -1,0 +1,18 @@
+{
+  "n_iter": 65,
+  "pressure_l2": "",
+  "displacement_l2": "",
+  "aperture_u_plus_l2": "",
+  "aperture_opening_l2": "",
+  "max_n_iter": 300,
+  "mean_n_iter": 246.58,
+  "capped_steps": 60,
+  "point_pressure": 5929865.735983941,
+  "min_phase": 0.0,
+  "L0": 6.666666666666667e-09,
+  "kappa": 0.001,
+  "L_crack": 6.666666666666667e-06,
+  "weight_ratio": 1000.0,
+  "scenario": "injection",
+  "storage_modulus": 3333333333.3333335
+}
