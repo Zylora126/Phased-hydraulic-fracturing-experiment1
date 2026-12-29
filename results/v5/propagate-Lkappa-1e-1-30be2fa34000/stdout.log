@@ -1,0 +1,76 @@
+[V5] scenario=kgd 半模型 45 m × 120 m，31438 个单元，h=0.1，初始缝 2 m，a_eff=2.279，ℓ/h=4，M=3.596e-07，破裂约在 t=0.842 s，共 29 步，算到 t=2 s，迭代上限 300，κ=0.1
+[V5] 固定应力 iter=10 rel_p=9.394e-06 rel_u=8.328e-07 ||p||=1.467e+05
+[V5] step=1 t=0.01 n_iter=12 total=12 outer=1 capped=0 3.2s p=1.109e+04 (Sneddon 1.085e+04) w=5.854e-06 L=2.783e+00
+[V5] 固定应力 iter=10 rel_p=2.226e-07 rel_u=2.923e-08 ||p||=2.965e+05
+[V5] step=2 t=0.02 n_iter=10 total=10 outer=1 capped=0 2.5s p=2.196e+04 (Sneddon 2.170e+04) w=1.174e-05 L=2.783e+00
+[V5] step=3 t=0.03 n_iter=9 total=9 outer=1 capped=0 2.4s p=3.280e+04 (Sneddon 3.255e+04) w=1.762e-05 L=2.783e+00
+[V5] step=4 t=0.04 n_iter=9 total=9 outer=1 capped=0 2.4s p=4.362e+04 (Sneddon 4.340e+04) w=2.349e-05 L=2.783e+00
+[V5] step=5 t=0.05 n_iter=9 total=9 outer=1 capped=0 2.7s p=5.443e+04 (Sneddon 5.425e+04) w=2.936e-05 L=2.783e+00
+[V5] step=6 t=0.06 n_iter=9 total=9 outer=1 capped=0 3.2s p=6.523e+04 (Sneddon 6.510e+04) w=3.523e-05 L=2.783e+00
+[V5] step=7 t=0.07 n_iter=9 total=9 outer=1 capped=0 2.6s p=7.602e+04 (Sneddon 7.595e+04) w=4.108e-05 L=2.783e+00
+[V5] step=8 t=0.08 n_iter=9 total=9 outer=1 capped=0 2.6s p=8.679e+04 (Sneddon 8.680e+04) w=4.694e-05 L=2.783e+00
+[V5] step=9 t=0.09 n_iter=9 total=9 outer=1 capped=0 2.5s p=9.756e+04 (Sneddon 9.765e+04) w=5.278e-05 L=2.783e+00
+[V5] step=10 t=0.1 n_iter=9 total=9 outer=1 capped=0 2.4s p=1.083e+05 (Sneddon 1.085e+05) w=5.862e-05 L=2.783e+00
+[V5] step=11 t=0.2 n_iter=1 total=14 outer=5 capped=0 6.5s p=2.148e+05 (Sneddon 2.170e+05) w=1.165e-04 L=2.783e+00
+[V5] step=12 t=0.3 n_iter=1 total=16 outer=5 capped=0 6.6s p=3.205e+05 (Sneddon 3.255e+05) w=1.737e-04 L=2.741e+00
+[V5] step=13 t=0.4 n_iter=1 total=17 outer=5 capped=0 7.6s p=4.256e+05 (Sneddon 4.340e+05) w=2.303e-04 L=2.689e+00
+[V5] step=14 t=0.5 n_iter=1 total=19 outer=5 capped=0 7.4s p=5.296e+05 (Sneddon 5.425e+05) w=2.863e-04 L=2.666e+00
+[V5] step=15 t=0.6 n_iter=1 total=24 outer=5 capped=0 8.4s p=6.321e+05 (Sneddon 6.510e+05) w=3.415e-04 L=2.643e+00
+[V5] step=16 t=0.7 n_iter=3 total=31 outer=5 capped=0 9.6s p=7.322e+05 (Sneddon 7.595e+05) w=3.957e-04 L=2.632e+00
+[V5] step=17 t=0.8 n_iter=6 total=39 outer=5 capped=0 11.2s p=8.270e+05 (Sneddon 8.680e+05) w=4.482e-04 L=2.632e+00
+[V5] 固定应力 iter=10 rel_p=2.789e-07 rel_u=1.231e-07 ||p||=1.335e+07
+[V5] 固定应力 iter=10 rel_p=6.762e-07 rel_u=5.847e-07 ||p||=1.316e+07
+[V5] step=18 t=0.9 n_iter=8 total=45 outer=5 capped=0 12.8s p=9.076e+05 (Sneddon 9.765e+05) w=4.967e-04 L=2.650e+00
+[V5] 固定应力 iter=10 rel_p=1.623e-07 rel_u=5.694e-07 ||p||=1.455e+07
+[V5] 固定应力 iter=10 rel_p=8.111e-07 rel_u=4.321e-07 ||p||=1.428e+07
+[V5] step=19 t=1 n_iter=9 total=47 outer=5 capped=0 12.3s p=9.702e+05 (Sneddon 1.085e+06) w=5.402e-04 L=2.695e+00
+[V5] 固定应力 iter=10 rel_p=5.833e-07 rel_u=1.017e-07 ||p||=1.551e+07
+[V5] 固定应力 iter=10 rel_p=1.124e-06 rel_u=4.590e-07 ||p||=1.517e+07
+[V5] 固定应力 iter=10 rel_p=3.769e-07 rel_u=8.062e-08 ||p||=1.504e+07
+[V5] step=20 t=1.1 n_iter=9 total=49 outer=5 capped=0 12.9s p=1.013e+06 (Sneddon 1.194e+06) w=5.778e-04 L=2.774e+00
+[V5] 固定应力 iter=10 rel_p=7.280e-07 rel_u=4.331e-07 ||p||=1.618e+07
+[V5] 固定应力 iter=10 rel_p=1.084e-06 rel_u=4.148e-07 ||p||=1.579e+07
+[V5] 固定应力 iter=10 rel_p=1.045e-06 rel_u=7.723e-07 ||p||=1.561e+07
+[V5] 固定应力 iter=10 rel_p=2.552e-07 rel_u=4.167e-08 ||p||=1.547e+07
+[V5] 固定应力 iter=10 rel_p=3.025e-07 rel_u=1.963e-07 ||p||=1.535e+07
+[V5] step=21 t=1.2 n_iter=10 total=52 outer=5 capped=0 13.8s p=1.031e+06 (Sneddon 1.302e+06) w=6.079e-04 L=2.900e+00
+[V5] 固定应力 iter=10 rel_p=4.884e-07 rel_u=9.220e-08 ||p||=1.649e+07
+[V5] 固定应力 iter=10 rel_p=1.177e-06 rel_u=5.404e-07 ||p||=1.607e+07
+[V5] 固定应力 iter=10 rel_p=6.759e-07 rel_u=1.596e-07 ||p||=1.585e+07
+[V5] 固定应力 iter=10 rel_p=2.538e-07 rel_u=1.280e-07 ||p||=1.568e+07
+[V5] 固定应力 iter=10 rel_p=3.675e-07 rel_u=6.113e-08 ||p||=1.554e+07
+[V5] step=22 t=1.3 n_iter=10 total=51 outer=5 capped=0 13.5s p=1.030e+06 (Sneddon 1.411e+06) w=6.315e-04 L=3.056e+00
+[V5] 固定应力 iter=10 rel_p=7.133e-08 rel_u=6.714e-09 ||p||=1.656e+07
+[V5] 固定应力 iter=10 rel_p=1.428e-06 rel_u=8.548e-07 ||p||=1.618e+07
+[V5] 固定应力 iter=10 rel_p=7.182e-07 rel_u=3.549e-07 ||p||=1.599e+07
+[V5] 固定应力 iter=10 rel_p=4.025e-07 rel_u=1.956e-07 ||p||=1.585e+07
+[V5] 固定应力 iter=10 rel_p=2.094e-07 rel_u=1.995e-08 ||p||=1.573e+07
+[V5] step=23 t=1.4 n_iter=10 total=51 outer=5 capped=0 13.7s p=1.031e+06 (Sneddon 1.519e+06) w=6.543e-04 L=3.199e+00
+[V5] 固定应力 iter=10 rel_p=3.364e-07 rel_u=4.885e-08 ||p||=1.670e+07
+[V5] 固定应力 iter=10 rel_p=8.265e-07 rel_u=2.315e-07 ||p||=1.637e+07
+[V5] 固定应力 iter=10 rel_p=2.656e-07 rel_u=3.345e-08 ||p||=1.620e+07
+[V5] 固定应力 iter=10 rel_p=3.407e-07 rel_u=2.477e-07 ||p||=1.608e+07
+[V5] step=24 t=1.5 n_iter=9 total=49 outer=5 capped=0 13.3s p=1.037e+06 (Sneddon 1.628e+06) w=6.773e-04 L=3.330e+00
+[V5] 固定应力 iter=10 rel_p=7.215e-08 rel_u=2.528e-07 ||p||=1.689e+07
+[V5] 固定应力 iter=10 rel_p=6.007e-07 rel_u=1.462e-07 ||p||=1.655e+07
+[V5] 固定应力 iter=10 rel_p=3.089e-07 rel_u=1.775e-07 ||p||=1.636e+07
+[V5] 固定应力 iter=10 rel_p=4.433e-07 rel_u=2.942e-07 ||p||=1.619e+07
+[V5] 固定应力 iter=10 rel_p=2.020e-07 rel_u=5.602e-08 ||p||=1.603e+07
+[V5] step=25 t=1.6 n_iter=10 total=50 outer=5 capped=0 13.1s p=1.029e+06 (Sneddon 1.736e+06) w=6.942e-04 L=3.513e+00
+[V5] 固定应力 iter=10 rel_p=9.200e-07 rel_u=3.344e-07 ||p||=1.645e+07
+[V5] 固定应力 iter=10 rel_p=7.083e-07 rel_u=5.907e-07 ||p||=1.624e+07
+[V5] 固定应力 iter=10 rel_p=7.248e-07 rel_u=4.391e-07 ||p||=1.606e+07
+[V5] step=26 t=1.7 n_iter=9 total=48 outer=5 capped=0 12.6s p=1.010e+06 (Sneddon 1.845e+06) w=7.063e-04 L=3.715e+00
+[V5] 固定应力 iter=10 rel_p=6.513e-07 rel_u=3.510e-07 ||p||=1.639e+07
+[V5] 固定应力 iter=10 rel_p=2.933e-07 rel_u=3.892e-08 ||p||=1.624e+07
+[V5] step=27 t=1.8 n_iter=9 total=47 outer=5 capped=0 12.6s p=1.009e+06 (Sneddon 1.953e+06) w=7.242e-04 L=3.857e+00
+[V5] 固定应力 iter=10 rel_p=6.567e-07 rel_u=2.871e-07 ||p||=1.653e+07
+[V5] 固定应力 iter=10 rel_p=3.036e-07 rel_u=2.122e-07 ||p||=1.639e+07
+[V5] 固定应力 iter=10 rel_p=3.179e-07 rel_u=1.701e-07 ||p||=1.627e+07
+[V5] 固定应力 iter=10 rel_p=1.810e-07 rel_u=2.075e-08 ||p||=1.616e+07
+[V5] step=28 t=1.9 n_iter=10 total=49 outer=5 capped=0 12.8s p=1.009e+06 (Sneddon 2.062e+06) w=7.402e-04 L=4.031e+00
+[V5] 固定应力 iter=10 rel_p=5.963e-07 rel_u=7.508e-08 ||p||=1.655e+07
+[V5] 固定应力 iter=10 rel_p=2.772e-07 rel_u=4.343e-07 ||p||=1.638e+07
+[V5] 固定应力 iter=10 rel_p=4.828e-07 rel_u=4.191e-07 ||p||=1.622e+07
+[V5] 固定应力 iter=10 rel_p=3.251e-07 rel_u=1.421e-07 ||p||=1.606e+07
+[V5] step=29 t=2 n_iter=10 total=49 outer=5 capped=0 12.8s p=9.923e+05 (Sneddon 2.170e+06) w=7.493e-04 L=4.257e+00
