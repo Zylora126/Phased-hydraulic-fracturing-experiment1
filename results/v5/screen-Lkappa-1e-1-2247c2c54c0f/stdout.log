@@ -1,0 +1,17 @@
+[V5] scenario=kgd 半模型 45 m × 120 m，31438 个单元，h=0.1，初始缝 2 m，a_eff=2.279，ℓ/h=4，M=3.596e-07，破裂约在 t=0.842 s，共 14 步，算到 t=0.5 s，迭代上限 300，κ=0.1
+[V5] 固定应力 iter=10 rel_p=9.394e-06 rel_u=8.328e-07 ||p||=1.467e+05
+[V5] step=1 t=0.01 n_iter=12 outer=1 capped=0 3.2s p=1.109e+04 (Sneddon 1.085e+04) w=5.854e-06 L=2.783e+00
+[V5] 固定应力 iter=10 rel_p=2.226e-07 rel_u=2.923e-08 ||p||=2.965e+05
+[V5] step=2 t=0.02 n_iter=10 outer=1 capped=0 2.5s p=2.196e+04 (Sneddon 2.170e+04) w=1.174e-05 L=2.783e+00
+[V5] step=3 t=0.03 n_iter=9 outer=1 capped=0 2.7s p=3.280e+04 (Sneddon 3.255e+04) w=1.762e-05 L=2.783e+00
+[V5] step=4 t=0.04 n_iter=9 outer=1 capped=0 2.7s p=4.362e+04 (Sneddon 4.340e+04) w=2.349e-05 L=2.783e+00
+[V5] step=5 t=0.05 n_iter=9 outer=1 capped=0 2.5s p=5.443e+04 (Sneddon 5.425e+04) w=2.936e-05 L=2.783e+00
+[V5] step=6 t=0.06 n_iter=9 outer=1 capped=0 2.4s p=6.523e+04 (Sneddon 6.510e+04) w=3.523e-05 L=2.783e+00
+[V5] step=7 t=0.07 n_iter=9 outer=1 capped=0 2.7s p=7.602e+04 (Sneddon 7.595e+04) w=4.108e-05 L=2.783e+00
+[V5] step=8 t=0.08 n_iter=9 outer=1 capped=0 2.5s p=8.679e+04 (Sneddon 8.680e+04) w=4.694e-05 L=2.783e+00
+[V5] step=9 t=0.09 n_iter=9 outer=1 capped=0 2.4s p=9.756e+04 (Sneddon 9.765e+04) w=5.278e-05 L=2.783e+00
+[V5] step=10 t=0.1 n_iter=9 outer=1 capped=0 2.5s p=1.083e+05 (Sneddon 1.085e+05) w=5.862e-05 L=2.783e+00
+[V5] step=11 t=0.2 n_iter=1 outer=5 capped=0 6.3s p=2.148e+05 (Sneddon 2.170e+05) w=1.165e-04 L=2.783e+00
+[V5] step=12 t=0.3 n_iter=1 outer=5 capped=0 6.5s p=3.205e+05 (Sneddon 3.255e+05) w=1.737e-04 L=2.741e+00
+[V5] step=13 t=0.4 n_iter=1 outer=5 capped=0 7.1s p=4.256e+05 (Sneddon 4.340e+05) w=2.303e-04 L=2.689e+00
+[V5] step=14 t=0.5 n_iter=1 outer=5 capped=0 7.2s p=5.296e+05 (Sneddon 5.425e+05) w=2.863e-04 L=2.666e+00

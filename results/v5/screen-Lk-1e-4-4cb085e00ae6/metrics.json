@@ -1,0 +1,16 @@
+{
+  "n_iter": 30,
+  "pressure_l2": 1.0004921354739456,
+  "aperture_u_plus_l2": 1.0383487151202693,
+  "aperture_opening_l2": 1.0383487151202693,
+  "max_n_iter": 30,
+  "capped_steps": 2,
+  "final_pressure": -1564.1070093669668,
+  "final_opening": -5.185049678749793e-06,
+  "final_length": 2.869675662749796,
+  "final_pressure_exact": 3178204.1575405933,
+  "final_opening_exact": 0.0001352079114642681,
+  "final_length_exact": 0.1883380241505537,
+  "viscosity_number": 3.596177872481977e-07,
+  "g_eff": 337.5
+}
