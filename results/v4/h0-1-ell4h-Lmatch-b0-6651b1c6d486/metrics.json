@@ -1,0 +1,12 @@
+{
+  "n_iter": 1,
+  "pressure_l2": 78845.84115009921,
+  "aperture_u_plus_l2": 1.0,
+  "aperture_opening_l2": 1.0,
+  "a0": 1.1,
+  "a_eff": 1.3792526803190928,
+  "ell_over_h": 4.0,
+  "pressure_field": "localized",
+  "broken_cells": 90,
+  "L0": 0.0
+}
