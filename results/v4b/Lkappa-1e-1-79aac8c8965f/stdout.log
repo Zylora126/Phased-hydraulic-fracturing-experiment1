@@ -1,0 +1,17 @@
+[V4b] scenario=sneddon_injection 半模型 45 m × 120 m，31438 个单元，h=0.1，初始缝 2 m，a_eff=2.279，ℓ/h=4，M=3.237e-26，破裂约在 t=4.86e+04 s，共 14 步，算到 t=0.5 s，迭代上限 300，κ=0.1
+[V4b] 固定应力 iter=10 rel_p=9.394e-06 rel_u=8.328e-07 ||p||=1.467e+05
+[V4b] step=1 t=0.01 n_iter=12 outer=1 capped=0 3.6s p=1.109e+04 (Sneddon 1.085e+04) w=5.854e-06 L=2.783e+00 形状误差=4.174e-02 体积平衡误差=6.333e-02
+[V4b] 固定应力 iter=10 rel_p=2.229e-07 rel_u=3.377e-08 ||p||=2.965e+05
+[V4b] step=2 t=0.02 n_iter=10 outer=1 capped=0 2.8s p=2.196e+04 (Sneddon 2.170e+04) w=1.174e-05 L=2.783e+00 形状误差=5.253e-02 体积平衡误差=6.470e-02
+[V4b] step=3 t=0.03 n_iter=9 outer=1 capped=0 2.6s p=3.280e+04 (Sneddon 3.255e+04) w=1.762e-05 L=2.783e+00 形状误差=5.725e-02 体积平衡误差=6.499e-02
+[V4b] step=4 t=0.04 n_iter=9 outer=1 capped=0 2.6s p=4.362e+04 (Sneddon 4.340e+04) w=2.349e-05 L=2.783e+00 形状误差=5.974e-02 体积平衡误差=6.489e-02
+[V4b] step=5 t=0.05 n_iter=9 outer=1 capped=0 2.9s p=5.443e+04 (Sneddon 5.425e+04) w=2.936e-05 L=2.783e+00 形状误差=6.126e-02 体积平衡误差=6.462e-02
+[V4b] step=6 t=0.06 n_iter=9 outer=1 capped=0 2.7s p=6.523e+04 (Sneddon 6.510e+04) w=3.523e-05 L=2.783e+00 形状误差=6.227e-02 体积平衡误差=6.427e-02
+[V4b] step=7 t=0.07 n_iter=9 outer=1 capped=0 2.7s p=7.602e+04 (Sneddon 7.595e+04) w=4.108e-05 L=2.783e+00 形状误差=6.300e-02 体积平衡误差=6.387e-02
+[V4b] step=8 t=0.08 n_iter=9 outer=1 capped=0 2.7s p=8.679e+04 (Sneddon 8.680e+04) w=4.694e-05 L=2.783e+00 形状误差=6.355e-02 体积平衡误差=6.344e-02
+[V4b] step=9 t=0.09 n_iter=9 outer=1 capped=0 2.6s p=9.756e+04 (Sneddon 9.765e+04) w=5.278e-05 L=2.783e+00 形状误差=6.398e-02 体积平衡误差=6.299e-02
+[V4b] step=10 t=0.1 n_iter=9 outer=1 capped=0 2.7s p=1.083e+05 (Sneddon 1.085e+05) w=5.862e-05 L=2.783e+00 形状误差=6.432e-02 体积平衡误差=6.253e-02
+[V4b] step=11 t=0.2 n_iter=6 outer=1 capped=0 2.0s p=2.148e+05 (Sneddon 2.170e+05) w=1.164e-04 L=2.783e+00 形状误差=6.586e-02 体积平衡误差=5.530e-02
+[V4b] step=12 t=0.3 n_iter=6 outer=1 capped=0 2.0s p=3.202e+05 (Sneddon 3.255e+05) w=1.737e-04 L=2.783e+00 形状误差=6.639e-02 体积平衡误差=4.954e-02
+[V4b] step=13 t=0.4 n_iter=6 outer=1 capped=0 2.1s p=4.246e+05 (Sneddon 4.340e+05) w=2.304e-04 L=2.783e+00 形状误差=6.665e-02 体积平衡误差=4.420e-02
+[V4b] step=14 t=0.5 n_iter=6 outer=1 capped=0 2.1s p=5.279e+05 (Sneddon 5.425e+05) w=2.865e-04 L=2.783e+00 形状误差=6.682e-02 体积平衡误差=3.909e-02

@@ -1,0 +1,50 @@
+Error: error code 71
+[0] KSPSolve() at ./src/ksp/ksp/interface/itfunc.c:1070
+[0] KSPSolve_Private() at ./src/ksp/ksp/interface/itfunc.c:898
+[0] KSPSolve_PREONLY() at ./src/ksp/ksp/impls/preonly/preonly.c:21
+[0] KSP_PCApply() at ./include/petsc/private/kspimpl.h:381
+[0] PCApply() at ./src/ksp/pc/interface/precon.c:438
+[0] PCSetUp() at ./src/ksp/pc/interface/precon.c:994
+[0] PCSetUp_LU() at ./src/ksp/pc/impls/factor/lu/lu.c:120
+[0] MatLUFactorNumeric() at ./src/mat/interface/matrix.c:3243
+[0] MatLUFactorNumeric_SeqAIJ() at ./src/mat/impls/aij/seq/aijfact.c:564
+[0] MatPivotCheck() at ./include/petsc/private/matimpl.h:834
+[0] MatPivotCheck_none() at ./include/petsc/private/matimpl.h:819
+[0] Zero pivot in LU factorization: https://petsc.org/release/faq/#zeropivot
+[0] Zero pivot row 5211 value 0. tolerance 2.22045e-14
+
+Traceback (most recent call last):
+  File "main.py", line 27, in main
+    metrics = solve(cfg, out)
+              ^^^^^^^^^^^^^^^
+  File "solver/core.py", line 34, in solve
+    return solve_v5(cfg, output_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "solver/kgd.py", line 153, in solve_v5
+    n_iter, n_outer, capped = _stagger(
+                              ^^^^^^^^^
+  File "solver/prefracture.py", line 353, in _stagger
+    n_iter, capped = advance()
+                     ^^^^^^^^^
+  File "solver/kgd.py", line 129, in <lambda>
+    advance = lambda: _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "solver/prefracture.py", line 422, in _fixed_stress
+    flow.solve()
+  File "/usr/lib/petsc/lib/python3/dist-packages/dolfinx/fem/petsc.py", line 943, in solve
+    self.solver.solve(self.b, self.x)
+  File "petsc4py/PETSc/KSP.pyx", line 403, in petsc4py.PETSc.KSP.solve
+petsc4py.PETSc.Error: error code 71
+[0] KSPSolve() at ./src/ksp/ksp/interface/itfunc.c:1070
+[0] KSPSolve_Private() at ./src/ksp/ksp/interface/itfunc.c:898
+[0] KSPSolve_PREONLY() at ./src/ksp/ksp/impls/preonly/preonly.c:21
+[0] KSP_PCApply() at ./include/petsc/private/kspimpl.h:381
+[0] PCApply() at ./src/ksp/pc/interface/precon.c:438
+[0] PCSetUp() at ./src/ksp/pc/interface/precon.c:994
+[0] PCSetUp_LU() at ./src/ksp/pc/impls/factor/lu/lu.c:120
+[0] MatLUFactorNumeric() at ./src/mat/interface/matrix.c:3243
+[0] MatLUFactorNumeric_SeqAIJ() at ./src/mat/impls/aij/seq/aijfact.c:564
+[0] MatPivotCheck() at ./include/petsc/private/matimpl.h:834
+[0] MatPivotCheck_none() at ./include/petsc/private/matimpl.h:819
+[0] Zero pivot in LU factorization: https://petsc.org/release/faq/#zeropivot
+[0] Zero pivot row 5211 value 0. tolerance 2.22045e-14
