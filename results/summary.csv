@@ -1,0 +1,217 @@
+run_id,study,case,weight,k,b,coupling,status,n_iter,pressure_l2,aperture_u_plus_l2,aperture_opening_l2,returncode,error,output_dir,started_at,finished_at,kappa
+one_pass-00b0a4f6a80e,v1,v1,L0,,,one_pass,completed,1,1.0,,,0,,results/v1/one_pass-00b0a4f6a80e,2026-12-02T00:04:56+0800,2026-12-02T00:05:12+0800,
+fixed_stress-edc35a089508,v1,v1,L0,,,fixed_stress,completed,12,0.007485840361023991,,,0,,results/v1/fixed_stress-edc35a089508,2026-12-02T00:05:12+0800,2026-12-02T00:06:14+0800,
+monolithic-6474e941ecfb,v1,v1,L0,,,monolithic,completed,1,0.007199250115273777,,,0,,results/v1/monolithic-6474e941ecfb,2026-12-02T00:06:51+0800,2026-12-02T00:07:07+0800,
+one_pass-981d7080af13,v2,v2,L0,,,one_pass,completed,1,2.8377668267022364e+92,,,0,,results/v2/one_pass-981d7080af13,2026-12-02T20:44:39+0800,2026-12-02T20:44:53+0800,
+fixed_stress-200da7661d7d,v2,v2,L0,,,fixed_stress,completed,11,0.011932197462872988,,,0,,results/v2/fixed_stress-200da7661d7d,2026-12-02T20:44:53+0800,2026-12-02T20:45:19+0800,
+monolithic-78948d56a924,v2,v2,L0,,,monolithic,completed,1,0.011891580511593905,,,0,,results/v2/monolithic-78948d56a924,2026-12-02T20:45:19+0800,2026-12-02T20:45:38+0800,
+h0-1-ell4h-L0-3831dab1227c,v4,v4,L0,,,fixed_stress,completed,1,78845.84115009921,0.6980625161438648,0.6980625161438648,0,,results/v4/h0-1-ell4h-L0-3831dab1227c,2026-12-06T11:55:50+0800,2026-12-06T11:57:28+0800,
+h0-1-ell4h-Lloc-35d0cfbce87f,v4,v4,Lloc,,,fixed_stress,completed,1,78845.84115009921,0.6980625161438648,0.6980625161438648,0,,results/v4/h0-1-ell4h-Lloc-35d0cfbce87f,2026-12-06T11:57:28+0800,2026-12-06T11:59:07+0800,
+h0-1-ell4h-Lk-1e-1-974ce8c90296,v4,v4,Lk,0.1,,fixed_stress,completed,1,78845.84115009921,0.7309570439764348,0.7309570439764348,0,,results/v4/h0-1-ell4h-Lk-1e-1-974ce8c90296,2026-12-06T11:59:07+0800,2026-12-06T12:00:55+0800,
+h0-1-ell4h-Lk-1e-2-ed4e0a45f95a,v4,v4,Lk,0.01,,fixed_stress,completed,1,78845.84115009921,0.08066852927249284,0.08066852927249284,0,,results/v4/h0-1-ell4h-Lk-1e-2-ed4e0a45f95a,2026-12-06T12:00:55+0800,2026-12-06T12:02:39+0800,
+h0-1-ell4h-Lk-1e-3-1a124e2f13a5,v4,v4,Lk,0.001,,fixed_stress,completed,1,78845.84115009921,0.6094378189293299,0.6094378189293299,0,,results/v4/h0-1-ell4h-Lk-1e-3-1a124e2f13a5,2026-12-06T12:02:39+0800,2026-12-06T12:04:16+0800,
+h0-1-ell4h-Lk-1e-4-09f48dbab68d,v4,v4,Lk,0.0001,,fixed_stress,completed,1,78845.84115009921,0.6971821344419494,0.6971821344419494,0,,results/v4/h0-1-ell4h-Lk-1e-4-09f48dbab68d,2026-12-06T12:04:16+0800,2026-12-06T12:05:52+0800,
+h0-1-ell4h-Lmatch-b0-6651b1c6d486,v4,v4,Lmatch,,0,fixed_stress,completed,1,78845.84115009921,1.0,1.0,0,,results/v4/h0-1-ell4h-Lmatch-b0-6651b1c6d486,2026-12-06T12:05:52+0800,2026-12-06T12:07:28+0800,
+h0-1-ell4h-Lmatch-b1-5c9c6df262ee,v4,v4,Lmatch,,1,fixed_stress,completed,1,78845.84115009921,1.0,1.0,0,,results/v4/h0-1-ell4h-Lmatch-b1-5c9c6df262ee,2026-12-06T12:07:28+0800,2026-12-06T12:09:05+0800,
+h0-1-ell2h-L0-4ae7e2b076d4,v4,v4,L0,,,fixed_stress,completed,1,78845.84115009921,0.29402824270664807,0.29402824270664807,0,,results/v4/h0-1-ell2h-L0-4ae7e2b076d4,2026-12-06T12:09:05+0800,2026-12-06T12:10:41+0800,
+h0-1-ell2h-Lloc-3fa81284cf07,v4,v4,Lloc,,,fixed_stress,completed,1,78845.84115009921,0.29402824270664807,0.29402824270664807,0,,results/v4/h0-1-ell2h-Lloc-3fa81284cf07,2026-12-06T12:10:41+0800,2026-12-06T12:12:17+0800,
+h0-1-ell2h-Lk-1e-1-1b9c567e9411,v4,v4,Lk,0.1,,fixed_stress,completed,1,78845.84115009921,0.7014682619307213,0.7014682619307213,0,,results/v4/h0-1-ell2h-Lk-1e-1-1b9c567e9411,2026-12-06T12:12:17+0800,2026-12-06T12:13:54+0800,
+h0-1-ell2h-Lk-1e-2-b8072a67355e,v4,v4,Lk,0.01,,fixed_stress,completed,1,78845.84115009921,0.05493647378937556,0.05493647378937556,0,,results/v4/h0-1-ell2h-Lk-1e-2-b8072a67355e,2026-12-06T12:13:54+0800,2026-12-06T12:15:30+0800,
+h0-1-ell2h-Lk-1e-3-9e4ab4146643,v4,v4,Lk,0.001,,fixed_stress,completed,1,78845.84115009921,0.25488684400153844,0.25488684400153844,0,,results/v4/h0-1-ell2h-Lk-1e-3-9e4ab4146643,2026-12-06T12:15:30+0800,2026-12-06T12:17:07+0800,
+h0-1-ell2h-Lk-1e-4-d1f89b7d71f3,v4,v4,Lk,0.0001,,fixed_stress,completed,1,78845.84115009921,0.2938571269740083,0.2938571269740083,0,,results/v4/h0-1-ell2h-Lk-1e-4-d1f89b7d71f3,2026-12-06T12:17:07+0800,2026-12-06T12:18:45+0800,
+h0-1-ell2h-Lmatch-b0-2417eb17599b,v4,v4,Lmatch,,0,fixed_stress,completed,1,78845.84115009921,1.0,1.0,0,,results/v4/h0-1-ell2h-Lmatch-b0-2417eb17599b,2026-12-06T12:18:45+0800,2026-12-06T12:20:23+0800,
+h0-1-ell2h-Lmatch-b1-3514d69b99d7,v4,v4,Lmatch,,1,fixed_stress,completed,1,78845.84115009921,1.0,1.0,0,,results/v4/h0-1-ell2h-Lmatch-b1-3514d69b99d7,2026-12-06T12:20:23+0800,2026-12-06T12:22:00+0800,
+h0-1-ell1h-L0-0220f46ab662,v4,v4,L0,,,fixed_stress,completed,1,78845.84115009921,0.18027563043145728,0.18027563043145728,0,,results/v4/h0-1-ell1h-L0-0220f46ab662,2026-12-06T12:22:00+0800,2026-12-06T12:23:36+0800,
+h0-1-ell1h-Lloc-2cfd9242e4a8,v4,v4,Lloc,,,fixed_stress,completed,1,78845.84115009921,0.18027563043145728,0.18027563043145728,0,,results/v4/h0-1-ell1h-Lloc-2cfd9242e4a8,2026-12-06T12:23:36+0800,2026-12-06T12:25:12+0800,
+h0-1-ell1h-Lk-1e-1-a06426152d17,v4,v4,Lk,0.1,,fixed_stress,completed,1,78845.84115009921,0.6832316854400317,0.6832316854400317,0,,results/v4/h0-1-ell1h-Lk-1e-1-a06426152d17,2026-12-06T12:25:12+0800,2026-12-06T12:26:47+0800,
+h0-1-ell1h-Lk-1e-2-df6b954e5115,v4,v4,Lk,0.01,,fixed_stress,completed,1,78845.84115009921,0.099136793171401,0.099136793171401,0,,results/v4/h0-1-ell1h-Lk-1e-2-df6b954e5115,2026-12-06T12:26:47+0800,2026-12-06T12:28:23+0800,
+h0-1-ell1h-Lk-1e-3-c4c256a0b1b4,v4,v4,Lk,0.001,,fixed_stress,completed,1,78845.84115009921,0.15411578365287812,0.15411578365287812,0,,results/v4/h0-1-ell1h-Lk-1e-3-c4c256a0b1b4,2026-12-06T12:28:23+0800,2026-12-06T12:30:00+0800,
+h0-1-ell1h-Lk-1e-4-1f97dc03d902,v4,v4,Lk,0.0001,,fixed_stress,completed,1,78845.84115009921,0.18021938465209156,0.18021938465209156,0,,results/v4/h0-1-ell1h-Lk-1e-4-1f97dc03d902,2026-12-06T12:30:00+0800,2026-12-06T12:31:38+0800,
+h0-1-ell1h-Lmatch-b0-64de8e036771,v4,v4,Lmatch,,0,fixed_stress,completed,1,78845.84115009921,1.0,1.0,0,,results/v4/h0-1-ell1h-Lmatch-b0-64de8e036771,2026-12-06T12:31:38+0800,2026-12-06T12:33:12+0800,
+h0-1-ell1h-Lmatch-b1-5814f33c668b,v4,v4,Lmatch,,1,fixed_stress,completed,1,78845.84115009921,1.0,1.0,0,,results/v4/h0-1-ell1h-Lmatch-b1-5814f33c668b,2026-12-06T12:33:12+0800,2026-12-06T12:34:46+0800,
+h0-05-ell4h-L0-a4f28df68379,v4,v4,L0,,,fixed_stress,completed,1,54962.10815947025,0.4417658111769208,0.4417658111769208,0,,results/v4/h0-05-ell4h-L0-a4f28df68379,2026-12-06T17:34:54+0800,2026-12-06T17:53:50+0800,
+h0-05-ell4h-Lloc-5635ca8e8007,v4,v4,Lloc,,,fixed_stress,completed,1,54962.10815947025,0.4417658111769208,0.4417658111769208,0,,results/v4/h0-05-ell4h-Lloc-5635ca8e8007,2026-12-06T17:53:50+0800,2026-12-06T18:10:25+0800,
+h0-05-ell4h-Lk-1e-1-8ea1227418af,v4,v4,Lk,0.1,,fixed_stress,completed,1,54962.10815947025,0.8268448562194153,0.8268448562194153,0,,results/v4/h0-05-ell4h-Lk-1e-1-8ea1227418af,2026-12-06T18:10:25+0800,2026-12-06T18:21:02+0800,
+h0-05-ell4h-Lk-1e-2-6a6410b7d069,v4,v4,Lk,0.01,,fixed_stress,completed,1,54962.10815947025,0.19592464983580415,0.19592464983580415,0,,results/v4/h0-05-ell4h-Lk-1e-2-6a6410b7d069,2026-12-06T18:21:02+0800,2026-12-06T18:31:07+0800,
+h0-05-ell4h-Lk-1e-3-465f7e64a117,v4,v4,Lk,0.001,,fixed_stress,completed,1,54962.10815947025,0.3454026373056245,0.3454026373056245,0,,results/v4/h0-05-ell4h-Lk-1e-3-465f7e64a117,2026-12-06T18:31:07+0800,2026-12-06T18:41:14+0800,
+h0-05-ell4h-Lk-1e-4-9cf7dc264939,v4,v4,Lk,0.0001,,fixed_stress,completed,1,54962.10815947025,0.4412559013198214,0.4412559013198214,0,,results/v4/h0-05-ell4h-Lk-1e-4-9cf7dc264939,2026-12-06T18:41:14+0800,2026-12-06T18:51:19+0800,
+h0-05-ell4h-Lmatch-b0-03697f5dd829,v4,v4,Lmatch,,0,fixed_stress,completed,1,54962.10815947025,1.0,1.0,0,,results/v4/h0-05-ell4h-Lmatch-b0-03697f5dd829,2026-12-06T18:51:19+0800,2026-12-06T19:01:23+0800,
+h0-05-ell4h-Lmatch-b1-d0e8f0f9717d,v4,v4,Lmatch,,1,fixed_stress,completed,1,54962.10815947025,1.0,1.0,0,,results/v4/h0-05-ell4h-Lmatch-b1-d0e8f0f9717d,2026-12-06T19:01:23+0800,2026-12-06T19:11:38+0800,
+h0-05-ell2h-L0-57c8a64bf66c,v4,v4,L0,,,fixed_stress,completed,1,54962.10815947025,0.17485399843606747,0.17485399843606747,0,,results/v4/h0-05-ell2h-L0-57c8a64bf66c,2026-12-06T19:11:38+0800,2026-12-06T19:21:46+0800,
+h0-05-ell2h-Lloc-c1deea693116,v4,v4,Lloc,,,fixed_stress,completed,1,54962.10815947025,0.17485399843606747,0.17485399843606747,0,,results/v4/h0-05-ell2h-Lloc-c1deea693116,2026-12-06T19:21:46+0800,2026-12-06T19:31:52+0800,
+h0-05-ell2h-Lk-1e-1-1032c96eb2fb,v4,v4,Lk,0.1,,fixed_stress,completed,1,54962.10815947025,0.8150055399562883,0.8150055399562883,0,,results/v4/h0-05-ell2h-Lk-1e-1-1032c96eb2fb,2026-12-06T19:31:52+0800,2026-12-06T19:41:54+0800,
+h0-05-ell2h-Lk-1e-2-9118ff191320,v4,v4,Lk,0.01,,fixed_stress,completed,1,54962.10815947025,0.2434577680388162,0.2434577680388162,0,,results/v4/h0-05-ell2h-Lk-1e-2-9118ff191320,2026-12-06T19:41:54+0800,2026-12-06T19:52:01+0800,
+h0-05-ell2h-Lk-1e-3-0a1570505460,v4,v4,Lk,0.001,,fixed_stress,completed,1,54962.10815947025,0.12219312940949502,0.12219312940949502,0,,results/v4/h0-05-ell2h-Lk-1e-3-0a1570505460,2026-12-06T19:52:01+0800,2026-12-06T20:02:07+0800,
+h0-05-ell2h-Lk-1e-4-4f0a610ef052,v4,v4,Lk,0.0001,,fixed_stress,completed,1,54962.10815947025,0.1747595000558883,0.1747595000558883,0,,results/v4/h0-05-ell2h-Lk-1e-4-4f0a610ef052,2026-12-06T20:02:07+0800,2026-12-06T20:17:20+0800,
+h0-05-ell2h-Lmatch-b0-9db701311f0c,v4,v4,Lmatch,,0,fixed_stress,completed,1,54962.10815947025,1.0,1.0,0,,results/v4/h0-05-ell2h-Lmatch-b0-9db701311f0c,2026-12-06T20:17:20+0800,2026-12-06T20:34:27+0800,
+h0-05-ell2h-Lmatch-b1-daa3823ea470,v4,v4,Lmatch,,1,fixed_stress,completed,1,54962.10815947025,1.0,1.0,0,,results/v4/h0-05-ell2h-Lmatch-b1-daa3823ea470,2026-12-06T20:34:27+0800,2026-12-06T20:51:49+0800,
+h0-05-ell1h-L0-7eaca0c43160,v4,v4,L0,,,fixed_stress,completed,1,54962.10815947025,0.10158794205298802,0.10158794205298802,0,,results/v4/h0-05-ell1h-L0-7eaca0c43160,2026-12-06T20:51:49+0800,2026-12-06T21:07:55+0800,
+h0-05-ell1h-Lloc-7d6879313f8d,v4,v4,Lloc,,,fixed_stress,completed,1,54962.10815947025,0.10158794205298802,0.10158794205298802,0,,results/v4/h0-05-ell1h-Lloc-7d6879313f8d,2026-12-06T21:07:55+0800,2026-12-06T21:23:34+0800,
+h0-05-ell1h-Lk-1e-1-db0974aaa098,v4,v4,Lk,0.1,,fixed_stress,completed,1,54962.10815947025,0.8080020112188097,0.8080020112188097,0,,results/v4/h0-05-ell1h-Lk-1e-1-db0974aaa098,2026-12-06T21:23:34+0800,2026-12-06T21:38:56+0800,
+h0-05-ell1h-Lk-1e-2-6cd1e1aa3933,v4,v4,Lk,0.01,,fixed_stress,completed,1,54962.10815947025,0.2601485022825141,0.2601485022825141,0,,results/v4/h0-05-ell1h-Lk-1e-2-6cd1e1aa3933,2026-12-06T21:38:56+0800,2026-12-06T21:54:51+0800,
+h0-05-ell1h-Lk-1e-3-4ee2fd77a0ec,v4,v4,Lk,0.001,,fixed_stress,completed,1,54962.10815947025,0.06515387357911981,0.06515387357911981,0,,results/v4/h0-05-ell1h-Lk-1e-3-4ee2fd77a0ec,2026-12-06T21:54:51+0800,2026-12-06T22:10:41+0800,
+h0-05-ell1h-Lk-1e-4-3c5ad5836d0d,v4,v4,Lk,0.0001,,fixed_stress,completed,1,54962.10815947025,0.10155768947952462,0.10155768947952462,0,,results/v4/h0-05-ell1h-Lk-1e-4-3c5ad5836d0d,2026-12-06T22:10:41+0800,2026-12-06T22:25:40+0800,
+h0-05-ell1h-Lmatch-b0-43151f7d5860,v4,v4,Lmatch,,0,fixed_stress,completed,1,54962.10815947025,1.0,1.0,0,,results/v4/h0-05-ell1h-Lmatch-b0-43151f7d5860,2026-12-06T22:25:40+0800,2026-12-06T22:41:02+0800,
+h0-05-ell1h-Lmatch-b1-e8420fbdfc3f,v4,v4,Lmatch,,1,fixed_stress,completed,1,54962.10815947025,1.0,1.0,0,,results/v4/h0-05-ell1h-Lmatch-b1-e8420fbdfc3f,2026-12-06T22:41:02+0800,2026-12-06T22:56:47+0800,
+screen-Lloc-57444630c74f,v5,v5,Lloc,,,fixed_stress,completed,30,0.9999999999999891,0.9999999999999246,0.9999999999999246,0,,results/v5/screen-Lloc-57444630c74f,2026-12-07T12:49:34+0800,2026-12-07T13:53:38+0800,
+screen-Lk-1e-3-694c54dade80,v5,v5,Lk,0.001,,fixed_stress,completed,30,0.983437040842631,1.0175130130644114,1.0175130130644114,0,,results/v5/screen-Lk-1e-3-694c54dade80,2026-12-07T13:53:38+0800,2026-12-07T15:22:40+0800,
+screen-Lk-1e-4-4cb085e00ae6,v5,v5,Lk,0.0001,,fixed_stress,completed,30,1.0004921354739456,1.0383487151202693,1.0383487151202693,0,,results/v5/screen-Lk-1e-4-4cb085e00ae6,2026-12-07T15:22:40+0800,2026-12-07T16:58:28+0800,
+screen-L0-f6eac7510c7d,v5,v5,L0,,,fixed_stress,completed,30,4180.415846650782,88917.67412584595,88917.67412584595,0,,results/v5/screen-L0-f6eac7510c7d,2026-12-07T21:39:10+0800,2026-12-07T23:50:35+0800,
+L0-e39fa861d104,v4b,v5,L0,,,fixed_stress,failed,,,,,1,"Error: error code 71
+[0] KSPSolve() at ./src/ksp/ksp/interface/itfunc.c:1070
+[0] KSPSolve_Private() at ./src/ksp/ksp/interface/itfunc.c:898
+[0] KSPSolve_PREONLY() at ./src/ksp/ksp/impls/preonly/preonly.c:21
+[0] KSP_PCApply() at ./include/petsc/private/kspimpl.h:381
+[0] PCApply() at ./src/ksp/pc/interface/precon.c:438
+[0] PCSetUp() at ./src/ksp/pc/interface/precon.c:994
+[0] PCSetUp_LU() at ./src/ksp/pc/impls/factor/lu/lu.c:120
+[0] MatLUFactorNumeric() at ./src/mat/interface/matrix.c:3243
+[0] MatLUFactorNumeric_SeqAIJ() at ./src/mat/impls/aij/seq/aijfact.c:564
+[0] MatPivotCheck() at ./include/petsc/private/matimpl.h:834
+[0] MatPivotCheck_none() at ./include/petsc/private/matimpl.h:819
+[0] Zero pivot in LU factorization: https://petsc.org/release/faq/#zeropivot
+[0] Zero pivot row 5211 value 0. tolerance 2.22045e-14
+
+Traceback (most recent call last):
+  File ""main.py"", line 27, in main
+    metrics = solve(cfg, out)
+              ^^^^^^^^^^^^^^^
+  File ""solver/core.py"", line 34, in solve
+    return solve_v5(cfg, output_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""solver/kgd.py"", line 153, in solve_v5
+    n_iter, n_outer, capped = _stagger(
+                              ^^^^^^^^^
+  File ""solver/prefracture.py"", line 353, in _stagger
+    n_iter, capped = advance()
+                     ^^^^^^^^^
+  File ""solver/kgd.py"", line 129, in <lambda>
+    advance = lambda: _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""solver/prefracture.py"", line 422, in _fixed_stress
+    flow.solve()
+  File ""/usr/lib/petsc/lib/python3/dist-packages/dolfinx/fem/petsc.py"", line 943, in sol",results/v4b/L0-e39fa861d104,2026-12-08T01:27:18+0800,2026-12-08T01:27:24+0800,
+Lloc-7b35f0a49b4b,v4b,v5,Lloc,,,fixed_stress,completed,300,0.9999999999774577,1.2102948566592007,1.2102948566592007,0,,results/v4b/Lloc-7b35f0a49b4b,2026-12-08T01:27:24+0800,2026-12-08T01:41:52+0800,
+Lkappa-1e-1-79aac8c8965f,v4b,v5,Lkappa,,,fixed_stress,completed,6,0.026944715063159097,0.06681903960111973,0.06681903960111973,0,,results/v4b/Lkappa-1e-1-79aac8c8965f,2026-12-08T01:41:52+0800,2026-12-08T01:42:33+0800,0.1
+Lkappa-1e-2-dbb22311f4a5,v4b,v5,Lkappa,,,fixed_stress,completed,55,0.026960550019895762,0.06681904195937993,0.06681904195937993,0,,results/v4b/Lkappa-1e-2-dbb22311f4a5,2026-12-08T01:42:33+0800,2026-12-08T01:45:32+0800,0.01
+Lkappa-1e-3-5f10e94a1a30,v4b,v5,Lkappa,,,fixed_stress,completed,300,0.02769407276178526,0.06681899266506233,0.06681899266506233,0,,results/v4b/Lkappa-1e-3-5f10e94a1a30,2026-12-08T01:45:32+0800,2026-12-08T01:59:59+0800,0.001
+Lkappa-1e-4-6a776efbb546,v4b,v5,Lkappa,,,fixed_stress,completed,300,0.4597559919050899,0.06679514205204348,0.06679514205204348,0,,results/v4b/Lkappa-1e-4-6a776efbb546,2026-12-08T01:59:59+0800,2026-12-08T02:14:27+0800,0.0001
+Lstar-d0f66a713440,v4b,v5,Lstar,,,fixed_stress,completed,33,0.026952894018602815,0.06681904140518047,0.06681904140518047,0,,results/v4b/Lstar-d0f66a713440,2026-12-08T02:14:27+0800,2026-12-08T02:16:22+0800,0.018750000000000003
+Lk-1e-2-f7e3275bff55,v4b,v5,Lk,0.01,,fixed_stress,completed,68,0.31722919543911815,0.3795515683174209,0.3795515683174209,0,,results/v4b/Lk-1e-2-f7e3275bff55,2026-12-08T02:16:22+0800,2026-12-08T02:20:01+0800,
+Lk-1e-3-29b1ba9bf44c,v4b,v5,Lk,0.001,,fixed_stress,completed,300,0.010759904046269395,0.016267461252790286,0.016267461252790286,0,,results/v4b/Lk-1e-3-29b1ba9bf44c,2026-12-08T02:20:01+0800,2026-12-08T02:33:21+0800,
+screen-Lkappa-1e-1-2247c2c54c0f,v5,v5,Lkappa,,,fixed_stress,completed,1,0.5127313750037771,0.27574599409113504,0.27574599409113504,0,,results/v5/screen-Lkappa-1e-1-2247c2c54c0f,2026-12-08T07:38:14+0800,2026-12-08T07:39:11+0800,0.1
+screen-Lkappa-1e-2-5e6103404132,v5,v5,Lkappa,,,fixed_stress,completed,1,0.5127334970736004,0.2757490818566463,0.2757490818566463,0,,results/v5/screen-Lkappa-1e-2-5e6103404132,2026-12-08T07:39:11+0800,2026-12-08T07:42:27+0800,0.01
+screen-Lstar-c6cd0b9a8296,v5,v5,Lstar,,,fixed_stress,completed,1,0.512732775415211,0.27574803191078595,0.27574803191078595,0,,results/v5/screen-Lstar-c6cd0b9a8296,2026-12-08T07:42:27+0800,2026-12-08T07:45:10+0800,0.014064986302817616
+propagate-Lkappa-1e-1-30be2fa34000,v5,v5,Lkappa,,,fixed_stress,completed,10,0.4491512623977621,0.1938841896298753,0.1938841896298753,0,,results/v5/propagate-Lkappa-1e-1-30be2fa34000,2026-12-08T10:29:43+0800,2026-12-08T10:33:46+0800,0.1
+propagate-Lkappa-1e-2-06042c405320,v5,v5,Lkappa,,,fixed_stress,completed,48,0.4491217815686548,0.19389742090016937,0.19389742090016937,0,,results/v5/propagate-Lkappa-1e-2-06042c405320,2026-12-08T10:33:46+0800,2026-12-08T10:50:07+0800,0.01
+propagate-Lstar-a1af103f3171,v5,v5,Lstar,,,fixed_stress,completed,51,0.4491301291430486,0.19389280476372944,0.19389280476372944,0,,results/v5/propagate-Lstar-a1af103f3171,2026-12-08T10:50:07+0800,2026-12-08T11:03:37+0800,0.008808579966887905
+full-Lkappa-1e-1-72c067bf9c4a,v5,v5,Lkappa,,,fixed_stress,completed,300,0.780036749119444,0.3424982916769225,0.3424982916769225,0,,results/v5/full-Lkappa-1e-1-72c067bf9c4a,2026-12-08T13:00:35+0800,2026-12-08T13:45:34+0800,0.1
+full-Lkappa-1e-2-10d2127cb6d4,v5,v5,Lkappa,,,fixed_stress,completed,24,0.7273343469136963,0.3517463741683997,0.3517463741683997,0,,results/v5/full-Lkappa-1e-2-10d2127cb6d4,2026-12-08T13:45:34+0800,2026-12-08T14:53:28+0800,0.01
+full-Lstar-f228336b6982,v5,v5,Lstar,,,fixed_stress,completed,56,0.7272596904778803,0.35174078650879764,0.35174078650879764,0,,results/v5/full-Lstar-f228336b6982,2026-12-08T14:53:28+0800,2026-12-08T17:13:41+0800,0.002880848450388377
+consolidation-monolithic-b3533ddb77a4,v3_mono,v3,Lloc,,,monolithic,completed,3,,,,0,,results/v3_mono/consolidation-monolithic-b3533ddb77a4,2026-12-24T16:58:20+0800,2026-12-24T17:01:14+0800,
+injection-monolithic-db8474cfd6c6,v3_mono,v3,Lloc,,,monolithic,completed,3,,,,0,,results/v3_mono/injection-monolithic-db8474cfd6c6,2026-12-24T17:01:14+0800,2026-12-24T17:03:53+0800,
+injection-Lk-1e-2-monolithic-d4b7a3f00b9e,v3_mono,v3,Lk,0.01,,monolithic,completed,3,,,,0,,results/v3_mono/injection-Lk-1e-2-monolithic-d4b7a3f00b9e,2026-12-24T17:04:03+0800,2026-12-24T17:06:42+0800,
+injection-Lmatch-b0-monolithic-edddc6190c10,v3_mono,v3,Lmatch,,0,monolithic,completed,10,,,,0,,results/v3_mono/injection-Lmatch-b0-monolithic-edddc6190c10,2026-12-24T17:06:42+0800,2026-12-24T17:16:43+0800,
+consolidation-L0-90360de681c1,v3,v3,L0,,,fixed_stress,completed,300,,,,0,,results/v3/consolidation-L0-90360de681c1,2026-12-24T18:46:15+0800,2026-12-24T19:12:10+0800,
+consolidation-Lkappa-1e-1-47198fd08fcb,v3,v3,Lkappa,,,fixed_stress,completed,17,,,,0,,results/v3/consolidation-Lkappa-1e-1-47198fd08fcb,2026-12-24T18:46:15+0800,2026-12-24T18:48:13+0800,0.1
+consolidation-Lkappa-1e-2-8fe9b2e62083,v3,v3,Lkappa,,,fixed_stress,completed,63,,,,0,,results/v3/consolidation-Lkappa-1e-2-8fe9b2e62083,2026-12-24T18:48:13+0800,2026-12-24T18:54:20+0800,0.01
+consolidation-Lkappa-1e-3-e3b6fd0ca70c,v3,v3,Lkappa,,,fixed_stress,completed,269,,,,0,,results/v3/consolidation-Lkappa-1e-3-e3b6fd0ca70c,2026-12-24T18:54:20+0800,2026-12-24T19:20:03+0800,0.001
+consolidation-Lloc-b791b4a150c6,v3,v3,Lloc,,,fixed_stress,completed,13,,,,0,,results/v3/consolidation-Lloc-b791b4a150c6,2026-12-24T19:12:10+0800,2026-12-24T19:35:39+0800,
+consolidation-Lkappa-1e-4-af1bfc2dc619,v3,v3,Lkappa,,,fixed_stress,completed,300,,,,0,,results/v3/consolidation-Lkappa-1e-4-af1bfc2dc619,2026-12-24T19:20:03+0800,2026-12-24T19:41:44+0800,0.0001
+consolidation-Lk-1e-1-469e8494e77a,v3,v3,Lk,0.1,,fixed_stress,completed,19,,,,0,,results/v3/consolidation-Lk-1e-1-469e8494e77a,2026-12-24T19:35:39+0800,2026-12-24T19:37:53+0800,
+consolidation-Lk-1e-2-f07adc5ab051,v3,v3,Lk,0.01,,fixed_stress,completed,60,,,,0,,results/v3/consolidation-Lk-1e-2-f07adc5ab051,2026-12-24T19:37:53+0800,2026-12-24T19:43:43+0800,
+consolidation-Lstar-7dfb8b7486ea,v3,v3,Lstar,,,fixed_stress,completed,25,,,,0,,results/v3/consolidation-Lstar-7dfb8b7486ea,2026-12-24T19:41:44+0800,2026-12-24T19:44:19+0800,0.041666666666666664
+consolidation-Lk-1e-3-0200857a2556,v3,v3,Lk,0.001,,fixed_stress,completed,267,,,,0,,results/v3/consolidation-Lk-1e-3-0200857a2556,2026-12-24T19:43:43+0800,2026-12-24T20:09:37+0800,
+injection-Lkappa-1e-1-05b7b21fac6d,v3,v3,Lkappa,,,fixed_stress,completed,20,,,,0,,results/v3/injection-Lkappa-1e-1-05b7b21fac6d,2026-12-24T19:44:19+0800,2026-12-24T19:49:26+0800,0.1
+injection-Lkappa-1e-2-d3518296a55a,v3,v3,Lkappa,,,fixed_stress,completed,32,,,,0,,results/v3/injection-Lkappa-1e-2-d3518296a55a,2026-12-24T19:49:26+0800,2026-12-24T19:59:06+0800,0.01
+injection-Lkappa-1e-3-df24a386cb15,v3,v3,Lkappa,,,fixed_stress,completed,65,,,,0,,results/v3/injection-Lkappa-1e-3-df24a386cb15,2026-12-24T19:59:06+0800,2026-12-24T20:22:23+0800,0.001
+consolidation-Lk-1e-4-1043600ac6ac,v3,v3,Lk,0.0001,,fixed_stress,completed,300,,,,0,,results/v3/consolidation-Lk-1e-4-1043600ac6ac,2026-12-24T20:09:37+0800,2026-12-24T20:33:04+0800,
+injection-Lkappa-1e-4-09b8f1df5fcf,v3,v3,Lkappa,,,fixed_stress,completed,300,,,,0,,results/v3/injection-Lkappa-1e-4-09b8f1df5fcf,2026-12-24T20:22:23+0800,2026-12-24T21:13:14+0800,0.0001
+consolidation-Lmatch-b0-c01440bd3a15,v3,v3,Lmatch,,0,fixed_stress,completed,12,,,,0,,results/v3/consolidation-Lmatch-b0-c01440bd3a15,2026-12-24T20:33:04+0800,2026-12-24T20:35:33+0800,
+consolidation-Lmatch-b1-337e0021c320,v3,v3,Lmatch,,1,fixed_stress,completed,12,,,,0,,results/v3/consolidation-Lmatch-b1-337e0021c320,2026-12-24T20:35:33+0800,2026-12-24T20:38:34+0800,
+injection-L0-1d105de9bba3,v3,v3,L0,,,fixed_stress,completed,17,,,,0,,results/v3/injection-L0-1d105de9bba3,2026-12-24T20:38:34+0800,2026-12-24T20:48:26+0800,
+injection-Lloc-b1ec56cd8ce5,v3,v3,Lloc,,,fixed_stress,completed,300,,,,0,,results/v3/injection-Lloc-b1ec56cd8ce5,2026-12-24T20:48:26+0800,2026-12-24T21:53:53+0800,
+injection-Lstar-4bbce375de9a,v3,v3,Lstar,,,fixed_stress,completed,22,,,,0,,results/v3/injection-Lstar-4bbce375de9a,2026-12-24T21:13:14+0800,2026-12-24T21:28:09+0800,0.041666666666666664
+injection-Lk-1e-1-a911406f76f0,v3,v3,Lk,0.1,,fixed_stress,completed,18,,,,0,,results/v3/injection-Lk-1e-1-a911406f76f0,2026-12-24T21:53:53+0800,2026-12-24T22:00:16+0800,
+injection-Lk-1e-2-c54965d20c85,v3,v3,Lk,0.01,,fixed_stress,completed,31,,,,0,,results/v3/injection-Lk-1e-2-c54965d20c85,2026-12-24T22:00:16+0800,2026-12-24T22:13:43+0800,
+injection-Lk-1e-3-c9a1c05c9834,v3,v3,Lk,0.001,,fixed_stress,completed,64,,,,0,,results/v3/injection-Lk-1e-3-c9a1c05c9834,2026-12-24T22:13:43+0800,2026-12-24T22:43:20+0800,
+injection-Lk-1e-4-726880d6062a,v3,v3,Lk,0.0001,,fixed_stress,completed,300,,,,0,,results/v3/injection-Lk-1e-4-726880d6062a,2026-12-24T22:43:20+0800,2026-12-24T23:21:40+0800,
+injection-Lmatch-b0-8cc34a434502,v3,v3,Lmatch,,0,fixed_stress,completed,18,,,,0,,results/v3/injection-Lmatch-b0-8cc34a434502,2026-12-24T23:21:40+0800,2026-12-24T23:31:21+0800,
+injection-Lmatch-b1-daba98191f93,v3,v3,Lmatch,,1,fixed_stress,completed,17,,,,0,,results/v3/injection-Lmatch-b1-daba98191f93,2026-12-24T23:31:21+0800,2026-12-24T23:40:40+0800,
+monolithic-d5b556556da1,v4b_mono,v5,Lloc,,,monolithic,completed,3,0.026946002727599335,0.06681903599126347,0.06681903599126347,0,,results/v4b_mono/monolithic-d5b556556da1,2026-12-25T15:53:39+0800,2026-12-25T15:55:41+0800,
+Lkappa-1e-1-91c758630724,v4b_dt,v5,Lkappa,,,fixed_stress,completed,6,0.024994405521840728,0.0668204003749446,0.0668204003749446,0,,results/v4b_dt/Lkappa-1e-1-91c758630724,2026-12-25T15:55:41+0800,2026-12-25T15:56:55+0800,0.1
+Lstar-681bfcf3bf9e,v4b_dt,v5,Lstar,,,fixed_stress,completed,31,0.02500947701741725,0.06682041052710883,0.06682041052710883,0,,results/v4b_dt/Lstar-681bfcf3bf9e,2026-12-25T15:56:55+0800,2026-12-25T16:00:21+0800,0.018750000000000003
+L0-472e75266035,v4b_storage,v5,L0,,,fixed_stress,failed,,,,,1,"Error: error code 71
+[0] KSPSolve() at ./src/ksp/ksp/interface/itfunc.c:1070
+[0] KSPSolve_Private() at ./src/ksp/ksp/interface/itfunc.c:898
+[0] KSPSolve_PREONLY() at ./src/ksp/ksp/impls/preonly/preonly.c:21
+[0] KSP_PCApply() at ./include/petsc/private/kspimpl.h:381
+[0] PCApply() at ./src/ksp/pc/interface/precon.c:438
+[0] PCSetUp() at ./src/ksp/pc/interface/precon.c:994
+[0] PCSetUp_LU() at ./src/ksp/pc/impls/factor/lu/lu.c:120
+[0] MatLUFactorNumeric() at ./src/mat/interface/matrix.c:3243
+[0] MatLUFactorNumeric_SeqAIJ() at ./src/mat/impls/aij/seq/aijfact.c:564
+[0] MatPivotCheck() at ./include/petsc/private/matimpl.h:834
+[0] MatPivotCheck_none() at ./include/petsc/private/matimpl.h:819
+[0] Zero pivot in LU factorization: https://petsc.org/release/faq/#zeropivot
+[0] Zero pivot row 5388 value 2.16705e-33 tolerance 2.22045e-14
+
+Traceback (most recent call last):
+  File ""main.py"", line 27, in main
+    metrics = solve(cfg, out)
+              ^^^^^^^^^^^^^^^
+  File ""solver/core.py"", line 34, in solve
+    return solve_v5(cfg, output_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""solver/kgd.py"", line 199, in solve_v5
+    n_iter, n_outer, capped = _stagger(
+                              ^^^^^^^^^
+  File ""solver/prefracture.py"", line 553, in _stagger
+    n_iter, capped = advance()
+                     ^^^^^^^^^
+  File ""solver/kgd.py"", line 171, in <lambda>
+    advance = lambda: _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""solver/prefracture.py"", line 816, in _fixed_stress
+    flow.solve()
+  File ""/usr/lib/petsc/lib/python3/dist-packages/dolfinx/fem/petsc.py"", line 94",results/v4b_storage/L0-472e75266035,2026-12-26T23:27:51+0800,2026-12-26T23:27:57+0800,
+Lloc-727d1303fca9,v4b_storage,v5,Lloc,,,fixed_stress,completed,300,0.9999999999774927,0.9508290430970001,0.9508290430970001,0,,results/v4b_storage/Lloc-727d1303fca9,2026-12-26T23:27:57+0800,2026-12-26T23:39:22+0800,
+Lkappa-1e-1-e37725b0fe74,v4b_storage,v5,Lkappa,,,fixed_stress,failed,,,,,1,"Error: error code 71
+[0] KSPSolve() at ./src/ksp/ksp/interface/itfunc.c:1070
+[0] KSPSolve_Private() at ./src/ksp/ksp/interface/itfunc.c:898
+[0] KSPSolve_PREONLY() at ./src/ksp/ksp/impls/preonly/preonly.c:21
+[0] KSP_PCApply() at ./include/petsc/private/kspimpl.h:381
+[0] PCApply() at ./src/ksp/pc/interface/precon.c:438
+[0] PCSetUp() at ./src/ksp/pc/interface/precon.c:994
+[0] PCSetUp_LU() at ./src/ksp/pc/impls/factor/lu/lu.c:120
+[0] MatLUFactorNumeric() at ./src/mat/interface/matrix.c:3243
+[0] MatLUFactorNumeric_SeqAIJ() at ./src/mat/impls/aij/seq/aijfact.c:564
+[0] MatPivotCheck() at ./include/petsc/private/matimpl.h:834
+[0] MatPivotCheck_none() at ./include/petsc/private/matimpl.h:819
+[0] Zero pivot in LU factorization: https://petsc.org/release/faq/#zeropivot
+[0] Zero pivot row 11448 value 0. tolerance 2.22045e-14
+
+Traceback (most recent call last):
+  File ""main.py"", line 27, in main
+    metrics = solve(cfg, out)
+              ^^^^^^^^^^^^^^^
+  File ""solver/core.py"", line 34, in solve
+    return solve_v5(cfg, output_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""solver/kgd.py"", line 199, in solve_v5
+    n_iter, n_outer, capped = _stagger(
+                              ^^^^^^^^^
+  File ""solver/prefracture.py"", line 553, in _stagger
+    n_iter, capped = advance()
+                     ^^^^^^^^^
+  File ""solver/kgd.py"", line 171, in <lambda>
+    advance = lambda: _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""solver/prefracture.py"", line 816, in _fixed_stress
+    flow.solve()
+  File ""/usr/lib/petsc/lib/python3/dist-packages/dolfinx/fem/petsc.py"", line 943, in so",results/v4b_storage/Lkappa-1e-1-e37725b0fe74,2026-12-26T23:39:22+0800,2026-12-26T23:39:33+0800,0.1
+Lkappa-1e-2-f5b32f95c82b,v4b_storage,v5,Lkappa,,,fixed_stress,completed,38,0.3835107100515546,0.1056214093354927,0.1056214093354927,0,,results/v4b_storage/Lkappa-1e-2-f5b32f95c82b,2026-12-26T23:39:33+0800,2026-12-26T23:41:35+0800,0.01
+Lkappa-1e-3-614d2efc29a0,v4b_storage,v5,Lkappa,,,fixed_stress,completed,246,0.38356794630770064,0.10562173077975362,0.10562173077975362,0,,results/v4b_storage/Lkappa-1e-3-614d2efc29a0,2026-12-26T23:41:35+0800,2026-12-26T23:52:13+0800,0.001
+Lkappa-1e-4-66c60e0e8ebf,v4b_storage,v5,Lkappa,,,fixed_stress,completed,300,0.5500901065635851,0.10432886743679776,0.10432886743679776,0,,results/v4b_storage/Lkappa-1e-4-66c60e0e8ebf,2026-12-26T23:52:13+0800,2026-12-27T00:03:43+0800,0.0001
+Lstar-21e32bb22340,v4b_storage,v5,Lstar,,,fixed_stress,completed,24,0.38350823415211416,0.10562135127319312,0.10562135127319312,0,,results/v4b_storage/Lstar-21e32bb22340,2026-12-27T00:03:43+0800,2026-12-27T00:05:04+0800,0.018750000000000003
+monolithic-ddf474f4ddf6,v4b_storage_mono,v5,Lloc,,,monolithic,completed,4,0.38350645519445176,0.10562155669568592,0.10562155669568592,0,,results/v4b_storage_mono/monolithic-ddf474f4ddf6,2026-12-27T00:05:04+0800,2026-12-27T00:06:58+0800,
