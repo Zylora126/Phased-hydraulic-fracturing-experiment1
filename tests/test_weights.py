@@ -1,4 +1,4 @@
-"""四种稳定权重和预制缝初始相场。不导入 dolfinx。"""
+"""Four stabilization weights and the initial phase field of the prefabricated crack. Does not import dolfinx."""
 from __future__ import annotations
 
 import sys

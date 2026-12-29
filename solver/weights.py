@@ -1,13 +1,12 @@
-"""平面应变模量和 V1 用的常数稳定权重。
+"""Plane-strain moduli and the constant stabilization weight used by V1.
 
-不导入 dolfinx。三个模量不能互相替换：
+Does not import dolfinx. The three moduli are not interchangeable:
 
-- K_bulk = λ + 2μ/3，三维排水体积模量。表 1 在 ν=0 时等于 E/3。
-- K_dr = λ + μ，平面应变固定应力用的约化模量（Both 等，d=2）。
-- M_v = λ + 2μ，一维固结解析解里的侧限模量。ν=0 时等于 E。
+- K_bulk = lambda + 2 mu/3, the three-dimensional drained bulk modulus. Table 1 equals E/3 when nu=0.
+- K_dr = lambda + mu, the reduced modulus used by plane-strain fixed stress (Both et al., d=2).
+- M_v = lambda + 2 mu, the constrained modulus in the one-dimensional consolidation solution. It equals E when nu=0.
 
-α_m=1 时，二维权重 L0 = α_m²/K_dr，三维写法 α²/(3 k_m) 在 k_m=K_bulk
-时与 L0 相差常数 2。这个常数只应改变迭代次数。
+When alpha_m=1, the two-dimensional weight is L0 = alpha_m^2/K_dr. The three-dimensional form alpha^2/(3 k_m) differs from L0 by the constant 2 when k_m=K_bulk. That constant should change only the iteration count.
 """
 from __future__ import annotations
 
@@ -17,9 +16,9 @@ import numpy as np
 
 
 def drained_moduli(young: float, poisson: float) -> dict[str, float]:
-    """由杨氏模量和泊松比给出 λ、μ 以及三个不可混用的模量。"""
+    """Return lambda, mu, and the three non-interchangeable moduli from Young's modulus and Poisson's ratio."""
     if poisson < 0.0 or poisson >= 0.5:
-        raise ValueError(f"泊松比必须落在 [0, 0.5) 内，收到 {poisson}")
+        raise ValueError(f"Poisson's ratio must lie in [0, 0.5), got {poisson}")
     if abs(poisson) < 1e-15:
         lam = 0.0
     else:
@@ -35,28 +34,28 @@ def drained_moduli(young: float, poisson: float) -> dict[str, float]:
 
 
 def constant_weight(alpha_m: float, K_dr: float) -> float:
-    """L0 = α_m² / K_dr。V1 的固定应力只用这一支。"""
+    """L0 = alpha_m^2 / K_dr. V1 fixed stress uses only this branch."""
     if K_dr <= 0.0:
-        raise ValueError("K_dr 必须为正")
+        raise ValueError("K_dr must be positive")
     return alpha_m ** 2 / K_dr
 
 
 def volumetric_weight(alpha_m: float, K_bulk: float) -> float:
-    """α_m² / (3 k_m)，k_m 取三维体积模量。只用于和 L0 做常数因子对照。"""
+    """alpha_m^2 / (3 k_m), with k_m equal to the three-dimensional bulk modulus. Used only to compare the constant factor with L0."""
     if K_bulk <= 0.0:
-        raise ValueError("K_bulk 必须为正")
+        raise ValueError("K_bulk must be positive")
     return alpha_m ** 2 / (3.0 * K_bulk)
 
 
 def initial_phase(distance, ell: float, v_core: float):
-    """预制缝的初始相场。缝线上为 v_core，向外按 1-exp(-d/ell) 升到 1。
+    """Initial phase field of the prefabricated crack. It equals v_core on the crack line and rises to 1 as 1-exp(-d/ell).
 
-    v_core 是缝线上的数值下限。取 0 会使穿过该节点的单元失去正定刚度。
+    v_core is the numerical floor on the crack line. Setting it to 0 removes positive-definite stiffness from elements that contain that node.
     """
     if ell <= 0.0:
-        raise ValueError("正则化长度 ell 必须为正")
+        raise ValueError("The regularization length ell must be positive")
     if not 0.0 <= v_core < 1.0:
-        raise ValueError("v_core 必须落在 [0, 1) 内")
+        raise ValueError("v_core must lie in [0, 1)")
     distance = np.asarray(distance, dtype=float)
     rise = 1.0 - np.exp(-np.maximum(distance, 0.0) / ell)
     values = v_core + (1.0 - v_core) * rise
@@ -66,28 +65,28 @@ def initial_phase(distance, ell: float, v_core: float):
 
 
 def effective_half_length(a0: float, ell: float, h: float, c_n: float) -> float:
-    """You–Yoshioka 2023 式 (68)。ℓ→0 时回到 a0。
+    """You-Yoshioka 2023 equation (68). It returns a0 as ell -> 0.
 
-    他们作图用的是 AT1。这里的 c_n 用当前相场模型自己的常数，不换成 AT1 的值。
+    Their figures use AT1. Here c_n is the constant of the current phase-field model, and it is not replaced by the AT1 value.
     """
     if a0 <= 0.0 or ell <= 0.0 or h <= 0.0 or c_n <= 0.0:
-        raise ValueError("a0、ell、h、c_n 都必须为正")
+        raise ValueError("a0, ell, h, and c_n must all be positive")
     correction = (math.pi * ell / 4.0) / (a0 * (h / (4.0 * c_n * ell) + 1.0))
     return a0 * (1.0 + correction)
 
 
 def sneddon_half_opening(x, pressure: float, a_eff: float, young: float, poisson: float):
-    """单侧法向位移 u⁺ = (2 p a_eff / E') sqrt(1-(x/a_eff)²)，E'=E/(1-ν²)。
+    """One-sided normal displacement u+ = (2 p a_eff / E') sqrt(1-(x/a_eff)^2), with E'=E/(1-nu^2).
 
-    半长用有效长度 a_eff。|x|>a_eff 处为 0。开度参照是 2u⁺。
+    The half-length is the effective length a_eff. The value is 0 where |x|>a_eff. The opening reference is 2u+.
     """
     if a_eff <= 0.0:
-        raise ValueError("a_eff 必须为正")
+        raise ValueError("a_eff must be positive")
     if abs(poisson) >= 1.0:
-        raise ValueError("泊松比的绝对值必须小于 1")
+        raise ValueError("The absolute value of Poisson's ratio must be less than 1")
     e_prime = young / (1.0 - poisson * poisson)
     if e_prime <= 0.0:
-        raise ValueError("平面应变模量 E' 必须为正")
+        raise ValueError("The plane-strain modulus E' must be positive")
     local = np.asarray(x, dtype=float)
     xi = np.abs(local) / a_eff
     opening = np.zeros(local.shape, dtype=float)
@@ -99,30 +98,30 @@ def sneddon_half_opening(x, pressure: float, a_eff: float, young: float, poisson
 
 
 def relative_l2(values, reference) -> float:
-    """离散相对 L2。分母是参照曲线自己的范数。"""
+    """Discrete relative L2 error. The denominator is the norm of the reference curve itself."""
     numer = np.asarray(values, dtype=float) - np.asarray(reference, dtype=float)
     denom = float(np.sqrt(np.sum(np.asarray(reference, dtype=float) ** 2)))
     if denom <= 0.0:
-        raise ValueError("参照曲线的 L2 范数为 0")
+        raise ValueError("The L2 norm of the reference curve is 0")
     return float(np.sqrt(np.sum(numer ** 2)) / denom)
 
 
 def crack_density_constant(n: float) -> float:
-    """c_n = ∫_0^1 (1-ω)^{n/2} dω = 2/(n+2)。n=2 时为 1/2。"""
+    """c_n = integral_0^1 (1-omega)^{n/2} d omega = 2/(n+2). It equals 1/2 when n=2."""
     if n <= 0.0:
-        raise ValueError("相场指数 n 必须为正")
+        raise ValueError("The phase-field exponent n must be positive")
     return 2.0 / (n + 2.0)
 
 
 def degradation(v: float, k: float) -> float:
-    """g(v)=v²；k>0 时为残余刚度 g_k=(1-k)v²+k。"""
+    """g(v)=v^2. When k>0, the residual stiffness is g_k=(1-k)v^2+k."""
     vv = min(1.0, max(0.0, float(v)))
     residual = max(0.0, float(k))
     return (1.0 - residual) * vv * vv + residual
 
 
 def micromechanical_alpha(v: float, trace: float, alpha_m: float) -> float:
-    """预印本式 (39)。H(0)=1。α_m=1 时恒为 1。"""
+    """Preprint equation (39). H(0)=1. It is identically 1 when alpha_m=1."""
     g = degradation(v, 0.0)
     opened = 1.0 if trace >= 0.0 else 0.0
     closed = 1.0 - opened
@@ -130,14 +129,14 @@ def micromechanical_alpha(v: float, trace: float, alpha_m: float) -> float:
 
 
 def compliance_floor(e_prime: float, h_e: float, half_length: float, K_dr: float) -> float:
-    """按 Sneddon 缝柔度估出的稳定下限 κ* = E' h_e / (4 a K_dr)。
+    """Stabilization floor estimated from the Sneddon crack compliance, kappa* = E' h_e / (4 a K_dr).
 
-    缝内单元的体积应变约为 w/h_e，缝口全开度 w = 4 p a / E'，
-    所以 ∂(tr ε)/∂p ≈ 4a/(E' h_e)。令 α²/(κ K_dr) 等于它（α=1）即得 κ*。
-    这是量级估计，不是收敛定理。结果截在 (0, 1]。
+    The volumetric strain in a crack element is about w/h_e, and the full mouth opening is w = 4 p a / E',
+    so partial(tr epsilon)/partial p is about 4a/(E' h_e). Setting alpha^2/(kappa K_dr) equal to that compliance, with alpha=1, gives kappa*.
+    This is a magnitude estimate, not a convergence theorem. The result is clipped to (0, 1].
     """
     if min(e_prime, h_e, half_length, K_dr) <= 0.0:
-        raise ValueError("E'、h_e、半长和 K_dr 都必须为正")
+        raise ValueError("E', h_e, the half-length, and K_dr must all be positive")
     return min(1.0, e_prime * h_e / (4.0 * half_length * K_dr))
 
 
@@ -152,16 +151,16 @@ def stabilization_weight(
     g_floor: float = 1e-16,
     kappa: float | None = None,
 ) -> float:
-    """标量权重。分母用平面应变 K_dr，不用 3k_m。
+    """Scalar weight. The denominator uses the plane-strain modulus K_dr, not 3 k_m.
 
-    Lloc 在 v=0 时用 g_floor 避免 0 作除数，对应的权重约为 1/g_floor 倍的完好值。
-    Lkappa 和 Lstar 是 α²/(max(g, κ) K_dr)；Lstar 的 κ 由 compliance_floor 给出。
-    Lmatch 在 v=0 且 k=0 时先取极限：b=0 为 1，b>0 为 0，不计算 0/0。
+    Lloc uses g_floor at v=0 to avoid division by zero. The corresponding weight is about 1/g_floor times the intact value.
+    Lkappa and Lstar are alpha^2/(max(g, kappa) K_dr). The kappa of Lstar is given by compliance_floor.
+    Lmatch takes the limit first when v=0 and k=0: the ratio is 1 if b=0 and 0 if b>0, and 0/0 is not evaluated.
     """
     if K_dr <= 0.0:
-        raise ValueError("K_dr 必须为正")
+        raise ValueError("K_dr must be positive")
     if g_floor <= 0.0:
-        raise ValueError("g_floor 必须为正")
+        raise ValueError("g_floor must be positive")
     if name == "L0":
         return constant_weight(alpha_m, K_dr)
     vv = min(1.0, max(0.0, float(v)))
@@ -171,12 +170,12 @@ def stabilization_weight(
         return alpha ** 2 / (max(degradation(vv, 0.0), g_floor) * K_dr)
     if name in {"Lkappa", "Lstar"}:
         if kappa is None or not 0.0 < float(kappa) <= 1.0:
-            raise ValueError(f"{name} 需要 0<κ≤1")
+            raise ValueError(f"{name} needs 0<kappa<=1")
         alpha = micromechanical_alpha(vv, trace, alpha_m)
         return alpha ** 2 / (max(degradation(vv, 0.0), float(kappa)) * K_dr)
     if name == "Lk":
         if residual <= 0.0:
-            raise ValueError("Lk 需要 k>0")
+            raise ValueError("Lk needs k>0")
         alpha = micromechanical_alpha(vv, trace, alpha_m)
         return alpha ** 2 / (degradation(vv, residual) * K_dr)
     if name == "Lmatch":
@@ -186,11 +185,11 @@ def stabilization_weight(
         else:
             ratio = vv ** (2.0 + 2.0 * exponent) / degradation(vv, residual)
         return (alpha_m ** 2) * ratio / K_dr
-    raise ValueError(f"不支持的 weight.name={name!r}")
+    raise ValueError(f"Unsupported weight.name={name!r}")
 
 
 def coupling_coefficients(name: str, v: float, trace: float, alpha_m: float, k: float | None, b: float | None) -> tuple[float, float]:
-    """动量方程里的 (g_star, α_star)。L0、Lloc、Lkappa、Lstar 共用 You 的本构。"""
+    """(g_star, alpha_star) in the momentum equation. L0, Lloc, Lkappa, and Lstar share You's constitutive law."""
     vv = min(1.0, max(0.0, float(v)))
     residual = 0.0 if k is None else float(k)
     if name in {"L0", "Lloc", "Lkappa", "Lstar"}:
@@ -201,4 +200,4 @@ def coupling_coefficients(name: str, v: float, trace: float, alpha_m: float, k: 
         exponent = 0.0 if b is None else float(b)
         beta = vv ** (1.0 + exponent)
         return degradation(vv, residual), alpha_m * beta
-    raise ValueError(f"不支持的 weight.name={name!r}")
+    raise ValueError(f"Unsupported weight.name={name!r}")

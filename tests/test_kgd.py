@@ -1,4 +1,4 @@
-"""KGD 解析半长、开度、压力和时间步。不导入 dolfinx。"""
+"""KGD analytical half-length, opening, pressure, and time steps. Does not import dolfinx."""
 from __future__ import annotations
 
 import math
@@ -20,6 +20,7 @@ from run_v5 import (  # noqa: E402
     build_tasks,
 )
 from solver.config import load_config  # noqa: E402
+from solver.kgd import _problem_data  # noqa: E402
 from solver.kgd_analytics import (  # noqa: E402
     dimensionless_viscosity,
     effective_fracture_energy,
@@ -135,6 +136,37 @@ class KgdTests(unittest.TestCase):
         self.assertEqual(cfg["solver"]["log_every"], SCREEN_LOG_EVERY)
         self.assertEqual(cfg["material"]["permeability"], 1.0e-18)
         self.assertEqual(cfg["material"]["alpha_m"], 0.0)
+
+    def test_kgd_rejects_monolithic(self):
+        cfg = load_config(ROOT / "configs" / "v5_kgd.json", {"coupling": "monolithic"})
+        self.assertEqual(cfg.get("scenario", "kgd"), "kgd")
+        with self.assertRaisesRegex(ValueError, "monolithic"):
+            _problem_data(cfg)
+
+    def test_kgd_rejects_storage(self):
+        cfg = load_config(ROOT / "configs" / "v5_kgd.json", {
+            "material": {"porosity": 0.3, "fluid_compressibility": 1.0e-9, "alpha_m": 1.0},
+        })
+        self.assertEqual(cfg.get("scenario", "kgd"), "kgd")
+        with self.assertRaisesRegex(ValueError, "storage"):
+            _problem_data(cfg)
+
+    def test_storage_injection_uses_the_constant_storage_modulus(self):
+        cfg = load_config(ROOT / "configs" / "v4b_storage.json")
+        data = _problem_data(cfg)
+        self.assertAlmostEqual(data["storage_modulus"], 1.0 / (0.3 * 1.0e-9))
+        self.assertEqual(data["alpha"], 1.0)
+        self.assertEqual(data["mechanics_floor"], 3.0e-3)
+        self.assertEqual(data["permeability_normal"], "ey")
+        bare = _problem_data(load_config(ROOT / "configs" / "v4b_sneddon_injection.json"))
+        self.assertIsNone(bare["storage_modulus"])
+        self.assertEqual(bare["mechanics_floor"], 1.0e-4)
+        self.assertEqual(bare["permeability_normal"], "principal")
+        bad = load_config(ROOT / "configs" / "v4b_storage.json", {
+            "crack": {"permeability_normal": "ex"},
+        })
+        with self.assertRaisesRegex(ValueError, "permeability_normal"):
+            _problem_data(bad)
 
     def test_full_schedule_is_the_ten_second_figure(self):
         tasks = build_full_tasks([("Lstar", {"name": "Lstar", "k": None, "b": None})])

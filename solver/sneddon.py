@@ -1,13 +1,12 @@
-"""V4：You–Yoshioka 2023 第 4.3 节的静止 Sneddon 缝。
+"""V4: stationary Sneddon crack of You-Yoshioka 2023 Section 4.3.
 
-图 7 是 90 m × 60 m 的板，四边辊轴，中心水平缝长 2.2 m。压力是给定场，
-不是流固耦合解出来的：localized 时只在 v=0 的缝核节点上取 1e5 Pa。
-因此每个权重只解一次动量方程，steps.csv 里的 n_iter 记为 1。
-L0、Lloc、Lkappa、Lstar 的 (g_star, α_star) 相同，开度应一致；差别只会出现在 Lk 和 Lmatch。
+Figure 7 is a 90 m x 60 m plate, with rollers on all four edges and a centered horizontal crack of length 2.2 m. The pressure is a prescribed field, not a fluid-solid coupled solution: when localized, it equals 1e5 Pa only on the crack-core nodes with v=0.
+Each weight therefore solves the momentum equation once, and n_iter in steps.csv is recorded as 1.
+L0, Lloc, Lkappa, and Lstar have the same (g_star, alpha_star), so the openings should agree. Differences appear only for Lk and Lmatch.
 
-相场停在初始缝上，不更新。α_m=0 时微力学 α 在张开的缝上仍是 1；
-Lmatch 用 α_m β，缝面载荷变为 0。这是该权重的本构，不是求解失败。
-有效半长用式 (68)，c_n 取本模型 n=2 的 1/2。他们的图用的是 AT1。
+The phase field stays on the initial crack and is not updated. When alpha_m=0, the micromechanical alpha is still 1 on an open crack.
+Lmatch uses alpha_m beta, and the crack-face load becomes 0. This is the constitutive law of that weight, not a solve failure.
+The effective half-length uses equation (68), and c_n is the value 1/2 of this model with n=2. Their figures use AT1.
 """
 from __future__ import annotations
 
@@ -43,7 +42,7 @@ def solve_v4(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
 
     data = _problem_data(cfg)
     if data["n_power"] != 2:
-        raise ValueError("V4 的相场和其余算例一样用 n=2，不改成第 4.3 节作图用的 AT1。")
+        raise ValueError("V4 uses n=2 for the phase field, as the other cases do, and is not changed to the AT1 used in the Section 4.3 figures.")
     msh = build_mesh(cfg)
     scalar = fem.functionspace(msh, ("Lagrange", 1))
     vector = fem.functionspace(msh, ("Lagrange", 1, (msh.geometry.dim,)))
@@ -55,12 +54,12 @@ def solve_v4(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     broken, cells = _broken_cell_count(msh, v)
     if msh.comm.rank == 0:
         print(
-            f"[V4] 缝核单元 {broken}/{cells}，压力场 {data['pressure_field']}，"
-            f"a_eff={data['a_eff']:.6g} m，ell/h={data['ell'] / data['h_e']:.4g}",
+            f"[V4] crack-core cells {broken}/{cells}, pressure field {data['pressure_field']}, "
+            f"a_eff={data['a_eff']:.6g} m, ell/h={data['ell'] / data['h_e']:.4g}",
             flush=True,
         )
     if data["pressure_field"] == "localized" and broken == 0:
-        raise RuntimeError("localized 压力需要至少一层节点全为 0 的缝核单元。")
+        raise RuntimeError("A localized pressure needs at least one layer of crack-core cells whose nodes are all 0.")
 
     displacement_bc = _rollers(msh, data, vector)
     u_lag = fem.Function(vector)
@@ -70,7 +69,7 @@ def solve_v4(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     lam, mu = data["moduli"]["lambda"], data["moduli"]["mu"]
     elastic = lam * ufl.tr(strain_trial) * ufl.Identity(2) + 2.0 * mu * strain_trial
     momentum = ufl.inner(g_star * elastic, ufl.sym(ufl.grad(test_u))) * ufl.dx
-    # Lmatch 在 α_m=0 时载荷系数是 Python 的 0，直接乘 dx 会丢掉积分区域。
+    # When alpha_m=0, the Lmatch load coefficient is the Python value 0, and multiplying dx directly would drop the integration domain.
     if data["weight"] == "Lmatch" and data["alpha"] == 0.0:
         from dolfinx import default_scalar_type
 
@@ -82,7 +81,7 @@ def solve_v4(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         petsc_options_prefix="v4_mech_", petsc_options=_mechanics_options(),
     )
     mechanics.solve()
-    _require_converged(mechanics, "V4 力学")
+    _require_converged(mechanics, "V4 mechanics")
 
     profile = _aperture_profile(u, data)
     u_error = relative_l2(profile["u_plus"], profile["u_plus_exact"])
@@ -117,7 +116,7 @@ def solve_v4(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
             ],
         )
         print(
-            f"[V4] 单侧相对误差 {u_error:.3e}，开度相对误差 {opening_error:.3e}",
+            f"[V4] one-sided relative error {u_error:.3e}, opening relative error {opening_error:.3e}",
             flush=True,
         )
     _write_fields(msh, u, p, v, output_dir)
@@ -136,7 +135,7 @@ def solve_v4(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
 
 
 def _mechanics_options() -> dict[str, Any]:
-    """MUMPS 外存分解。1800×1200 的内存因子超过这台机器的 8 GB。"""
+    """Out-of-core MUMPS factorization. The in-core factors of the 1800 x 1200 mesh exceed the 8 GB of this machine."""
     directory = Path("/tmp/v4-mumps")
     directory.mkdir(parents=True, exist_ok=True)
     return {
@@ -159,14 +158,14 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
     a0 = float(geometry["half_length"])
     nx, ny = int(mesh_cfg["nx"]), int(mesh_cfg["ny"])
     if length <= 0.0 or height <= 0.0 or a0 <= 0.0 or nx < 1 or ny < 1:
-        raise ValueError("V4 的域、半长和网格必须为正。")
+        raise ValueError("The V4 domain, half-length, and mesh must be positive.")
     if a0 >= 0.5 * length:
-        raise ValueError("缝的半长必须小于域宽的一半。")
+        raise ValueError("The crack half-length must be smaller than half the domain width.")
     h_e = element_size(cfg)
     ell = float(crack["ell"])
     pressure_field = geometry.get("pressure_field", "localized")
     if pressure_field not in {"localized", "distributed"}:
-        raise ValueError("pressure_field 只能是 localized 或 distributed。")
+        raise ValueError("pressure_field must be localized or distributed.")
     moduli = drained_moduli(float(material["E"]), float(material["nu"]))
     alpha = float(material["alpha_m"])
     c_n = crack_density_constant(float(crack.get("n", 2)))
@@ -213,7 +212,7 @@ def _assign_pressure(p, v, data: dict[str, Any]) -> None:
 
 
 def _rollers(msh, data: dict[str, Any], vector):
-    """图 7：四边辊轴。左右约束 ux，上下约束 uy。"""
+    """Figure 7: rollers on all four edges. The left and right edges constrain ux, and the top and bottom constrain uy."""
     from dolfinx import default_scalar_type, fem, mesh
 
     facet_dim = msh.topology.dim - 1
@@ -231,7 +230,7 @@ def _rollers(msh, data: dict[str, Any], vector):
 
 
 def _aperture_profile(u, data: dict[str, Any]) -> dict[str, np.ndarray]:
-    """缝上下第一条 v=0 边界上的位移差。单侧取开度的一半。"""
+    """Displacement jump on the first v=0 boundaries above and below the crack. The one-sided value is half the opening."""
     uy = u.sub(1).collapse()
     offset = data["h_e"]
     x_upper, u_upper = _horizontal_row(uy, data["crack_y"] + offset, data["x0"], data["x1"])
@@ -249,9 +248,9 @@ def _aperture_profile(u, data: dict[str, Any]) -> dict[str, np.ndarray]:
     upper = _unique_row(gathered_upper)
     lower = _unique_row(gathered_lower)
     if len(upper) < 2 or len(upper) != len(lower):
-        raise RuntimeError("缝上下两侧的采样点不一致。")
+        raise RuntimeError("The sample points above and below the crack do not match.")
     if not np.allclose(upper[:, 0], lower[:, 0]):
-        raise RuntimeError("缝上下两侧的 x 坐标没有对齐。")
+        raise RuntimeError("The x coordinates above and below the crack are not aligned.")
     opening = upper[:, 1] - lower[:, 1]
     local = upper[:, 0] - 0.5 * (data["x0"] + data["x1"])
     exact = sneddon_half_opening(

@@ -1,12 +1,10 @@
-"""V2：无裂缝 Mandel 问题，三种 (u, p) 解法。
+"""V2: crack-free Mandel problem, three (u, p) solves.
 
-相场冻在 v = 1。固定应力只用 L0 = α_m² / (λ + μ)，冻结的是平面内
-平均总应力 (σ_xx + σ_yy) / 2。解析解的扩散系数用 K + 4G/3，
-两者不要混用。
+The phase field is frozen at v = 1. Fixed stress uses only L0 = alpha_m^2 / (lambda + mu), and the frozen quantity is the in-plane mean total stress (sigma_xx + sigma_yy) / 2. The analytical diffusivity uses K + 4G/3.
+The two moduli are not interchangeable.
 
-刚性压板的沉降取解析解，作为 y = b 上的 Dirichlet 条件。这是
-DuMux Mandel 基准的做法：压板反力由这个位移约束产生，再和 -F 比较。
-dolfinx 只在 solve_v2 内部导入。
+The settlement of the rigid plate uses the analytical solution as the Dirichlet condition on y = b. This is the DuMux Mandel benchmark: the plate reaction is produced by that displacement constraint and is then compared with -F.
+dolfinx is imported only inside solve_v2.
 """
 from __future__ import annotations
 
@@ -44,7 +42,7 @@ HISTORY_COLUMNS = [
 
 
 def solve_v2(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
-    """跑完一个耦合，写出 steps.csv、中线和反力历史。"""
+    """Run one coupling and write steps.csv, the centerline, and the reaction history."""
     from mpi4py import MPI
 
     comm = MPI.COMM_WORLD
@@ -93,15 +91,15 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
     half_width, half_height = geometry.get("length"), geometry.get("height")
     force = geometry.get("force")
     if half_width is None or half_height is None or force is None:
-        raise ValueError("V2 需要 geometry.length、geometry.height 和 geometry.force。")
+        raise ValueError("V2 needs geometry.length, geometry.height, and geometry.force.")
     if cfg["weight"]["name"] != "L0":
-        raise ValueError("V2 的权重固定为 L0。")
+        raise ValueError("The V2 weight is fixed at L0.")
     dt, t_end = float(time_cfg["dt"]), float(time_cfg["t_end"])
     if dt <= 0.0 or t_end <= 0.0:
-        raise ValueError("dt 和 t_end 必须为正")
+        raise ValueError("dt and t_end must be positive")
     n_steps = int(round(t_end / dt))
     if not math.isclose(n_steps * dt, t_end, rel_tol=0.0, abs_tol=1e-9 * dt):
-        raise ValueError("t_end 必须是 dt 的整数倍")
+        raise ValueError("t_end must be an integer multiple of dt")
     moduli = drained_moduli(float(material["E"]), float(material["nu"]))
     alpha = float(material["alpha_m"])
     coef = mandel_coefficients(
@@ -214,14 +212,14 @@ def _integrate(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path):
         plate.value = default_scalar_type(plate_displacement(step * dt, data["coef"]))
         if mode == "monolithic":
             monolithic.solve()
-            _require_converged(monolithic, "全耦合")
+            _require_converged(monolithic, "monolithic")
             n_iter = 1
         elif mode == "one_pass":
             _copy(p_lag, p_n)
             flow_problem.solve()
-            _require_converged(flow_problem, "单遍压力")
+            _require_converged(flow_problem, "one-pass pressure")
             mechanics.solve()
-            _require_converged(mechanics, "单遍位移")
+            _require_converged(mechanics, "one-pass displacement")
             n_iter = 1
         else:
             n_iter = _fixed_stress(flow_problem, mechanics, u, p, u_lag, p_lag, data)
@@ -300,7 +298,7 @@ def undrained_plate(data: dict[str, Any]) -> float:
 
 
 def _elastic_form(trial, test, data: dict[str, Any]):
-    """平面应变有效应力。总应力再减去 α p I，放在耦合项里。"""
+    """Plane-strain effective stress. The total stress minus alpha p I is placed in the coupling term."""
     import ufl
 
     lam, mu = data["moduli"]["lambda"], data["moduli"]["mu"]
@@ -334,9 +332,9 @@ def _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data: dict[str, Any]) -> 
         _copy(u_lag, u)
         _copy(p_lag, p)
         flow.solve()
-        _require_converged(flow, "固定应力压力")
+        _require_converged(flow, "fixed-stress pressure")
         mechanics.solve()
-        _require_converged(mechanics, "固定应力位移")
+        _require_converged(mechanics, "fixed-stress displacement")
         pressure_change = _l2(comm, (p - p_lag) ** 2 * ufl.dx)
         displacement_change = _l2(comm, ufl.inner(u - u_lag, u - u_lag) * ufl.dx)
         pressure_norm = _l2(comm, p ** 2 * ufl.dx)
@@ -346,9 +344,9 @@ def _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data: dict[str, Any]) -> 
         if last_pressure < data["rel_tol"] and last_displacement < data["rel_tol"]:
             return iteration
     raise RuntimeError(
-        "固定应力在 "
-        f"{data['max_iter']} 次内没有达到相对容差 {data['rel_tol']:g}："
-        f"压力 {last_pressure:.3e}，位移 {last_displacement:.3e}。"
+        "Fixed stress did not reach the relative tolerance "
+        f"{data['rel_tol']:g} within {data['max_iter']} iterations: "
+        f"pressure {last_pressure:.3e}, displacement {last_displacement:.3e}."
     )
 
 
@@ -395,7 +393,7 @@ def _record(msh, u, p, step: int, n_iter: int, data: dict[str, Any], ds_top):
 
 
 def _point_value(func, x_target: float, y_target: float) -> float:
-    """取离目标点最近的本进程节点，再在进程之间留下最近的那个值。"""
+    """Take the local node nearest the target, then keep the nearest value across ranks."""
     space = func.function_space
     owned = space.dofmap.index_map.size_local
     points = space.tabulate_dof_coordinates()[:owned]
@@ -436,7 +434,7 @@ def _centerline(u, p, time: float, coef: dict, height: float):
     x_u, u_values = _nodal_line(ux.function_space, ux.x.array, height / 2.0)
     _x_v, v_values = _nodal_line(uy.function_space, uy.x.array, height / 2.0)
     if len(x_p) != len(x_u) or not np.allclose(x_p, x_u):
-        raise RuntimeError("位移和压力的中线节点没有对齐。")
+        raise RuntimeError("The centerline nodes of displacement and pressure are not aligned.")
     gathered = u.function_space.mesh.comm.gather(
         np.column_stack((x_p, p_values, u_values, v_values)), root=0)
     if u.function_space.mesh.comm.rank != 0:
@@ -504,7 +502,7 @@ def _relative(change: float, norm: float) -> float:
 def _require_converged(problem, name: str) -> None:
     reason = int(problem.solver.getConvergedReason())
     if reason < 0:
-        raise RuntimeError(f"{name}线性求解失败，PETSc 收敛码 {reason}。")
+        raise RuntimeError(f"{name} linear solve failed, PETSc convergence reason {reason}.")
 
 
 def _direct_options() -> dict[str, Any]:

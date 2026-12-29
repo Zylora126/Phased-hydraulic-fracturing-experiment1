@@ -1,4 +1,4 @@
-"""一维固结解析解和模量，不导入 dolfinx。"""
+"""One-dimensional consolidation analytical solution and moduli. Does not import dolfinx."""
 from __future__ import annotations
 
 import sys

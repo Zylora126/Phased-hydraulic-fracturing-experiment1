@@ -1,7 +1,7 @@
-"""单次 (u, p, v) 求解。
+"""One (u, p, v) solve.
 
-实现时在本函数内部导入 dolfinx，保持配置测试和 --dry-run 不依赖 FEniCSx。
-时间步内先在冻结的相场下把位移和压力迭代到收敛，再更新一次相场。
+dolfinx is imported inside the case functions, so configuration tests and --dry-run do not depend on FEniCSx.
+Inside a time step, displacement and pressure are iterated to convergence at a frozen phase field, and then the phase field is updated once.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 
 
 def solve(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
-    """返回写入 metrics.json 的标量。dolfinx 在各算例函数内部导入。"""
+    """Return the scalars written to metrics.json. dolfinx is imported inside each case function."""
     case = cfg.get("case")
     if case == "v1":
         from .consolidation import solve_v1
@@ -33,5 +33,5 @@ def solve(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
 
         return solve_v5(cfg, output_dir)
     raise NotImplementedError(
-        "目前实现了 V1 固结、V2 Mandel、V3 预制缝、V4 Sneddon 和 V5 KGD。"
+        "Implemented cases are V1 consolidation, V2 Mandel, V3 prefabricated crack, V4 Sneddon, and V5 KGD."
     )

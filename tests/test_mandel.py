@@ -1,4 +1,4 @@
-"""Mandel 解析解。不导入 dolfinx。"""
+"""Mandel analytical solution. Does not import dolfinx."""
 from __future__ import annotations
 
 import math

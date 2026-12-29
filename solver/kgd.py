@@ -1,21 +1,29 @@
-"""V5：You–Yoshioka 2023 第 4.4 节的韧性主导 KGD。
+"""V5: toughness-dominated KGD of You-Yoshioka 2023 Section 4.4.
 
-图 11 是半模型，45 m × 120 m。左边是对称边，只约束 ux，不设 p=0，
-缝口注入 Q/2。上、右、下三边辊轴且 p=0。初始缝从左边中点伸进域内 2 m。
-流体不可压、φ_m=0、c_f=0，储存项为 0。缝宽进渗透率时用式 (44)，w = h_e tr(ε)。
-相场仍是本模型的 n=2，c_n=1/2，不改成他们 Sneddon 图里的 AT1。
+Figure 11 is a half-model, 45 m x 120 m. The left edge is the symmetry edge: only ux is constrained, and p=0 is not imposed.
+Fluid is injected at the mouth at Q/2. The top, right, and bottom edges are rollers with p=0. The initial crack runs 2 m into the domain from the midpoint of the left edge.
+The fluid is incompressible, phi_m=0, c_f=0, and the storage term is 0. The aperture enters the permeability through equation (44), w = h_e tr(epsilon).
+The phase field remains n=2 of this model, with c_n=1/2, and is not changed to the AT1 used in their Sneddon figures.
 
-达到迭代上限时记录并继续，不把顶满当成任务失败。
-解析半长从 0 起算，网格上的初始缝长是 2 m，早期两者本来就不会重合。
-破裂前缝长不变，history.csv 另记 Sneddon 体积平衡的压力和缝口开度，用 a_eff 计算。
+Reaching the iteration cap is recorded and the run continues. A capped step is not treated as a task failure.
+The analytical half-length starts from 0, and the initial crack length on the mesh is 2 m, so the two do not coincide at early times.
+Before breakdown the crack length is fixed. history.csv also records the Sneddon volume-balance pressure and mouth opening, computed with a_eff.
 
-scenario="sneddon_injection" 是 V4b：同一几何，G_c 取很大，缝不扩展。
-缝口压力对照体积平衡解，开度剖面对照 Sneddon 椭圆，迭代次数和缝宽来自同一次计算。
-开度剖面给两个误差：按数值缝口压力的 Sneddon（只看形状，不受滤失影响），
-以及按体积平衡压力的 Sneddon（滤失和缝尖外的体积都算进误差）。
+scenario="sneddon_injection" is V4b: the same geometry, with G_c set large so that the crack does not grow.
+The mouth pressure is compared with the volume-balance solution, the opening profile is compared with the Sneddon ellipse, and the iteration count and the aperture come from the same calculation.
+The opening profile reports two errors: the Sneddon error formed with the numerical mouth pressure (shape only, not affected by leak-off),
+and the Sneddon error formed with the volume-balance pressure (leak-off and the volume outside the tip are included).
 
-freeze_in_step 打开时，渗透率里的缝宽和 α 的张开判据改用上一时间步的位移。
-第一步的 u_n=0，缝内渗透率只剩 K_m，所以默认关闭。
+When freeze_in_step is on, the aperture in the permeability and the opening test in alpha use the displacement of the previous time step.
+On the first step u_n=0, so the crack permeability reduces to K_m. The default is therefore off.
+
+V4b with coupling=monolithic solves (u, p) fully coupled. The permeability uses the previous displacement,
+and the pressure block contains no stabilization weight. Growing KGD does not accept monolithic in this round.
+
+When phi_m c_f = 0 the pressure equation has no storage term, and the present V4b and V5 runs use that branch.
+phi_m c_f > 0 is used only for the injected stationary crack, and it requires alpha_m=1. The storage modulus is the constant M=1/(phi_m c_f).
+With storage, the injected volume is no longer the crack volume. The opening-shape error still uses the numerical mouth pressure.
+Both sides of the fixed-stress stabilization term use quadrature degree 4 on their own. The storage scan fixes the permeability normal to e_y.
 """
 from __future__ import annotations
 
@@ -45,7 +53,9 @@ from solver.prefracture import (
     _direct_options,
     _fixed_stress,
     _initialize_phase,
+    _monolithic,
     _permeability,
+    _permeability_normal_name,
     _phase_forms,
     _sample_point,
     _stagger,
@@ -91,7 +101,7 @@ def solve_v5(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     dt_const = fem.Constant(msh, default_scalar_type(data["steps"][0]))
     kappa_const = None
     if data["weight"] == "Lstar" and data["scenario"] == "kgd":
-        # κ* 随缝长变小。流动矩阵每次迭代都重组，改常数即可生效。
+        # kappa* decreases as the crack length grows. The flow matrix is rebuilt at every iteration, so updating the constant is enough.
         kappa_const = fem.Constant(msh, default_scalar_type(data["kappa"]))
         data["kappa"] = kappa_const
 
@@ -103,40 +113,76 @@ def solve_v5(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     permeability = _permeability(v, state, data)
     mobility = (1.0 / data["viscosity"]) * ufl.dot(
         permeability * ufl.grad(trial_p), ufl.grad(test_p)) * ufl.dx
-    stabilization = _weight_term(test_p, trial_p, weight, dt_const)
-    mass = mobility if stabilization is None else stabilization + mobility
-    coupling = -alpha_star * test_p * (ufl.div(u_lag) - ufl.div(u_n)) / dt_const * ufl.dx
-    source_term = test_p * source * ufl.dx
-    held = _weight_term(test_p, p_lag, weight, dt_const)
-    pressure_rhs = coupling + source_term if held is None else held + coupling + source_term
     strain_trial = ufl.sym(ufl.grad(trial_u))
     lam, mu = data["moduli"]["lambda"], data["moduli"]["mu"]
     elastic = lam * ufl.tr(strain_trial) * ufl.Identity(2) + 2.0 * mu * strain_trial
     momentum = ufl.inner(g_star * elastic, ufl.sym(ufl.grad(test_u))) * ufl.dx
-    mechanics_rhs = alpha_star * p * ufl.div(test_u) * ufl.dx
     phase_form, phase_rhs = _phase_forms(trial_v, test_v, history, data)
     options = _direct_options()
-    flow = LinearProblem(
-        mass, pressure_rhs, u=p, bcs=pressure_bc,
-        petsc_options_prefix="v5_flow_", petsc_options=options,
-    )
-    mechanics = mechanics_problem(
-        momentum, mechanics_rhs, u, displacement_bc, "v5_mech_", options, data)
     phase = LinearProblem(
         phase_form, phase_rhs, u=v, bcs=[],
         petsc_options_prefix="v5_phase_", petsc_options=options,
     )
-    advance = lambda: _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data)
+    storage = None
+    storage_history = None
+    if data["storage_modulus"] is not None:
+        storage = test_p * trial_p / (data["storage_modulus"] * dt_const) * ufl.dx
+        storage_history = test_p * p_n / (data["storage_modulus"] * dt_const) * ufl.dx
+    if data["coupling"] == "monolithic":
+        # The pressure block is the permeability term. With storage, p/(M Delta t) is added. The stabilization weight does not enter the fully coupled solve.
+        # The unknown pressure is placed in the off-diagonal momentum block, and the right-hand side no longer uses the lagged pressure.
+        zero_load = ufl.dot(
+            fem.Constant(msh, default_scalar_type((0.0, 0.0))), test_u) * ufl.dx
+        pressure_block = mobility if storage is None else storage + mobility
+        pressure_history = (
+            alpha_star * test_p * ufl.div(u_n) / dt_const + test_p * source
+        ) * ufl.dx
+        if storage_history is not None:
+            pressure_history = storage_history + pressure_history
+        coupled = LinearProblem(
+            [[momentum, -alpha_star * trial_p * ufl.div(test_u) * ufl.dx],
+             [alpha_star * test_p * ufl.div(trial_u) / dt_const * ufl.dx, pressure_block]],
+            [zero_load, pressure_history],
+            u=[u, p],
+            bcs=[*displacement_bc, *pressure_bc],
+            petsc_options_prefix="v4b_mono_",
+            petsc_options=options,
+        )
+        advance = lambda: _monolithic(coupled, u, p, u_lag, p_lag, data)
+        phase_changed = None
+    else:
+        stabilization = _weight_term(test_p, trial_p, weight, dt_const)
+        mass = mobility if stabilization is None else stabilization + mobility
+        if storage is not None:
+            mass = storage + mass
+        lagged = -alpha_star * test_p * (ufl.div(u_lag) - ufl.div(u_n)) / dt_const * ufl.dx
+        source_term = test_p * source * ufl.dx
+        held = _weight_term(test_p, p_lag, weight, dt_const)
+        pressure_rhs = lagged + source_term if held is None else held + lagged + source_term
+        if storage_history is not None:
+            pressure_rhs = storage_history + pressure_rhs
+        mechanics_rhs = alpha_star * p * ufl.div(test_u) * ufl.dx
+        flow = LinearProblem(
+            mass, pressure_rhs, u=p, bcs=pressure_bc,
+            petsc_options_prefix="v5_flow_", petsc_options=options,
+        )
+        mechanics = mechanics_problem(
+            momentum, mechanics_rhs, u, displacement_bc, "v5_mech_", options, data)
+        advance = lambda: _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data)
+        phase_changed = getattr(mechanics, "mark_stale", None)
     psi = _strain_energy(u, data)
     tag = data["log_prefix"]
     if msh.comm.rank == 0:
         cells = msh.topology.index_map(msh.topology.dim).size_global
         print(
-            f"[{tag}] scenario={data['scenario']} 半模型 {data['length']:.4g} m × {data['height']:.4g} m，"
-            f"{cells} 个单元，h={data['h_e']:.4g}，初始缝 {data['a0']:.4g} m，a_eff={data['a_eff']:.4g}，"
-            f"ℓ/h={data['ell'] / data['h_e']:.4g}，M={data['viscosity_number']:.3e}，"
-            f"破裂约在 t={data['breakdown_time']:.3g} s，共 {len(data['steps'])} 步，"
-            f"算到 t={sum(data['steps']):.4g} s，迭代上限 {data['max_iter']}，"
+            f"[{tag}] scenario={data['scenario']} coupling={data['coupling']} "
+            f"half-model {data['length']:.4g} m x {data['height']:.4g} m, "
+            f"{cells} cells, h={data['h_e']:.4g}, initial crack {data['a0']:.4g} m, a_eff={data['a_eff']:.4g}, "
+            f"ell/h={data['ell'] / data['h_e']:.4g}, M={data['viscosity_number']:.3e}, "
+            f"breakdown near t={data['breakdown_time']:.3g} s, {len(data['steps'])} steps, "
+            f"end t={sum(data['steps']):.4g} s, iteration cap {data['max_iter']}, "
+            f"storage modulus={'-' if data['storage_modulus'] is None else format(data['storage_modulus'], '.3e')}, "
+            f"normal={data['permeability_normal']}, floor={data['mechanics_floor']:.3g}, "
             f"κ={data['kappa_value'] if data['kappa_value'] is not None else '-'}",
             flush=True,
         )
@@ -151,8 +197,7 @@ def solve_v5(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         data["dt"] = step_dt
         clock = time.perf_counter()
         n_iter, n_outer, capped = _stagger(
-            advance, phase, v, v_ceiling, history, psi, data,
-            getattr(mechanics, "mark_stale", None))
+            advance, phase, v, v_ceiling, history, psi, data, phase_changed)
         wall = time.perf_counter() - clock
         _copy(u_n, u)
         _copy(p_n, p)
@@ -215,7 +260,7 @@ def solve_v5(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         history_rows.append(record)
         if msh.comm.rank == 0:
             extra = (
-                f" 形状误差={sample['opening_shape_l2']:.3e} 体积平衡误差={sample['opening_balance_l2']:.3e}"
+                f" shape error={sample['opening_shape_l2']:.3e} balance error={sample['opening_balance_l2']:.3e}"
                 if data["scenario"] == "sneddon_injection" else "")
             print(
                 f"[{tag}] step={step} t={elapsed:.4g} n_iter={n_iter} total={data['step_total_iter']} outer={n_outer} "
@@ -255,6 +300,7 @@ def solve_v5(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         "g_eff": data["g_eff"],
         "a_eff": data["a_eff"],
         "scenario": data["scenario"],
+        "coupling": data["coupling"],
         "kappa": "" if data["kappa_value"] is None else data["kappa_value"],
     }
     if data["scenario"] == "sneddon_injection":
@@ -276,17 +322,17 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
     a0 = float(geometry["initial_length"])
     nx, ny = int(mesh_cfg["nx"]), int(mesh_cfg["ny"])
     if min(length, height, a0) <= 0.0 or nx < 1 or ny < 1:
-        raise ValueError("V5 的域、初始缝长和网格必须为正。")
+        raise ValueError("The V5 domain, initial crack length, and mesh must be positive.")
     if a0 >= length:
-        raise ValueError("初始缝长必须小于半模型的宽度。")
+        raise ValueError("The initial crack length must be smaller than the half-model width.")
     h_e = element_size(cfg)
     ell = float(crack["ell"])
     n_power = int(crack.get("n", 2))
     if n_power != 2:
-        raise ValueError("V5 的相场和其余算例一样用 n=2。")
+        raise ValueError("V5 uses n=2 for the phase field, as the other cases do.")
     xi = float(crack["xi"])
     if xi < 1.0:
-        raise ValueError("渗透率指数 ξ 必须 ≥ 1。")
+        raise ValueError("The permeability exponent xi must be >= 1.")
     gc = float(crack["Gc"])
     injection = float(geometry["injection_rate"])
     moduli = drained_moduli(float(material["E"]), float(material["nu"]))
@@ -299,18 +345,34 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
     weight = cfg["weight"]
     scenario = cfg.get("scenario", "kgd")
     if scenario not in SCENARIOS:
-        raise ValueError(f"V5 的 scenario 只能是 {sorted(SCENARIOS)}。")
+        raise ValueError(f"The V5 scenario must be one of {sorted(SCENARIOS)}.")
+    coupling = cfg.get("coupling", "fixed_stress")
+    if coupling not in {"fixed_stress", "monolithic"}:
+        raise ValueError("The V5/V4b coupling must be fixed_stress or monolithic.")
+    if coupling == "monolithic" and scenario != "sneddon_injection":
+        raise ValueError("Growing KGD does not add a fully coupled solve in this round; monolithic is used only for the V4b injected stationary crack.")
+    porosity = float(material.get("porosity", 0.0))
+    compressibility = float(material.get("fluid_compressibility", 0.0))
+    storage = porosity * compressibility
+    if storage < 0.0:
+        raise ValueError("Porosity and fluid compressibility cannot be negative.")
+    if storage > 0.0 and scenario != "sneddon_injection":
+        raise ValueError("Growing KGD does not accept a storage term in this round; storage is used only for the injected stationary crack.")
+    if storage > 0.0 and abs(alpha - 1.0) > 1e-12:
+        raise ValueError("The storage injected stationary crack uses a constant storage modulus at alpha_m=1.")
+    storage_modulus = None if storage == 0.0 else 1.0 / storage
     steps = time_steps(
         float(timing["first_dt"]), int(timing["first_steps"]),
         float(timing["dt"]), float(timing["t_end"]),
     )
     if not steps:
-        raise ValueError("V5 至少需要一个时间步。")
+        raise ValueError("V5 needs at least one time step.")
     a_eff = effective_half_length(a0, ell, h_e, c_n)
     kappa = _stabilization_floor(
         weight, float(material["E"]), float(material["nu"]), h_e, a0, moduli["K_dr"])
     return {
         "scenario": scenario,
+        "coupling": coupling,
         "weight": weight["name"],
         "k": 0.0 if weight.get("k") is None else float(weight["k"]),
         "b": 0.0 if weight.get("b") is None else float(weight["b"]),
@@ -327,6 +389,7 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
         "freeze_in_step": bool(cfg["solver"].get("freeze_in_step", False)),
         "viscosity_number": dimensionless_viscosity(viscosity, injection, e_prime, k_prime),
         "alpha": alpha,
+        "storage_modulus": storage_modulus,
         "L0": constant_weight(alpha, moduli["K_dr"]),
         "length": length,
         "height": height,
@@ -342,6 +405,7 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
         "core_band": bool(crack.get("core_band", True)),
         "alpha_closure": bool(crack.get("alpha_closure", True)),
         "mechanics_floor": float(crack.get("mechanics_floor", 0.0)),
+        "permeability_normal": _permeability_normal_name(crack),
         "n_power": n_power,
         "xi": xi,
         "Gc": gc,
@@ -360,19 +424,24 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def _weight_term(test_p, trial_or_function, weight, dt_const):
-    """L0 在 α_m=0 时稳定系数是 Python 的 0，不能单独乘到 dx 上。"""
+    """When alpha_m=0, the L0 stabilization coefficient is the Python value 0 and cannot be multiplied onto dx by itself.
+
+    Both sides must use the same quadrature degree. If the stabilization term shares one dx with the permeability term,
+    UFL changes the degree from the combined integrand, and L p and L p_lag do not cancel at convergence.
+    """
     import ufl
     from ufl.core.expr import Expr
 
+    dx_weight = ufl.dx(metadata={"quadrature_degree": 4})
     if isinstance(weight, Expr):
-        return test_p * (weight / dt_const) * trial_or_function * ufl.dx
+        return test_p * (weight / dt_const) * trial_or_function * dx_weight
     if float(weight) == 0.0:
         return None
-    return test_p * (float(weight) / dt_const) * trial_or_function * ufl.dx
+    return test_p * (float(weight) / dt_const) * trial_or_function * dx_weight
 
 
 def _boundary(msh, data: dict[str, Any], vector, scalar):
-    """图 11：四边辊轴。p=0 在上、右、下三边，左边是不排水的对称边。"""
+    """Figure 11: rollers on all four edges. p=0 on the top, right, and bottom, and the left edge is the undrained symmetry edge."""
     from dolfinx import default_scalar_type, fem, mesh
 
     facet_dim = msh.topology.dim - 1
@@ -395,7 +464,7 @@ def _boundary(msh, data: dict[str, Any], vector, scalar):
 
 
 def _mouth_source(msh, data: dict[str, Any]):
-    """把 Q/2 铺到缝口附近的单元上，积分等于 Q/2。"""
+    """Spread Q/2 over the cells near the mouth so that the integral equals Q/2."""
     from dolfinx import fem
     from mpi4py import MPI
 
@@ -422,7 +491,7 @@ def _mouth_source(msh, data: dict[str, Any]):
     local_area = float(areas[chosen].sum()) if len(chosen) else 0.0
     total_area = msh.comm.allreduce(local_area, op=MPI.SUM)
     if total_area <= 0.0:
-        raise RuntimeError("缝口注水没有找到承载单元。")
+        raise RuntimeError("Mouth injection found no supporting cells.")
     intensity = 0.5 * data["injection_rate"] / total_area
     dofmap = source.function_space.dofmap
     for index in chosen:
@@ -458,9 +527,9 @@ def _sample(u, p, v, time: float, data: dict[str, Any]) -> dict[str, float]:
 
 
 def _aperture_profile(u, measured_pressure: float, balance_pressure: float, data: dict[str, Any]):
-    """缝上下第一排 v=0 节点的 uy 之差，x 从缝口 0 到 a0。
+    """Difference of uy on the first v=0 nodes above and below the crack, with x from the mouth 0 to a0.
 
-    参照是全开度 2u⁺，半长用 a_eff。形状误差用数值缝口压力，体积平衡误差用破裂前的解析压力。
+    The reference is the full opening 2u+, and the half-length is a_eff. The shape error uses the numerical mouth pressure, and the volume-balance error uses the analytical pressure before breakdown.
     """
     uy = u.sub(1).collapse()
     comm = uy.function_space.mesh.comm
@@ -474,7 +543,7 @@ def _aperture_profile(u, measured_pressure: float, balance_pressure: float, data
         return {"rows": [], "errors": {"opening_shape_l2": nan, "opening_balance_l2": nan}}
     upper, lower = _unique_row(parts[0]), _unique_row(parts[1])
     if len(upper) < 2 or len(upper) != len(lower) or not np.allclose(upper[:, 0], lower[:, 0]):
-        raise RuntimeError("缝上下两侧的采样点不一致。")
+        raise RuntimeError("The sample points above and below the crack do not match.")
     x = upper[:, 0]
     opening = upper[:, 1] - lower[:, 1]
     shape = 2.0 * sneddon_half_opening(x, measured_pressure, data["a_eff"], data["young"], data["poisson"])
@@ -492,7 +561,7 @@ def _aperture_profile(u, measured_pressure: float, balance_pressure: float, data
 
 
 def _mouth_opening(u, data: dict[str, Any]) -> float:
-    """缝口上下相距一个单元的 uy 之差。这是全开度，对解析的 w。"""
+    """Difference of uy one element above and below the mouth. This is the full opening, compared with the analytical w."""
     uy = u.sub(1).collapse()
     upper = _sample_point(uy, np.array([0.0, data["crack_y"] + data["h_e"]]))
     lower = _sample_point(uy, np.array([0.0, data["crack_y"] - data["h_e"]]))
@@ -500,7 +569,7 @@ def _mouth_opening(u, data: dict[str, Any]) -> float:
 
 
 def _crack_length(v, data: dict[str, Any]) -> float:
-    """式 (70)。分子是半模型上的裂缝表面能，分母是 G_eff。"""
+    """Equation (70). The numerator is the crack surface energy on the half-model, and the denominator is G_eff."""
     import ufl
 
     vv = ufl.min_value(ufl.max_value(v, 0.0), 1.0)

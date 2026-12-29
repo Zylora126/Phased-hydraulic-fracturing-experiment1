@@ -1,4 +1,4 @@
-"""孔弹性相场求解器包。dolfinx 只在 core.solve 实现后于函数内部导入。"""
+"""Poroelastic phase-field solver package. dolfinx is imported inside functions after core.solve dispatches."""
 
 from .config import load_config
 

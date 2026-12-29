@@ -1,10 +1,9 @@
-"""You–Yoshioka 2023 预印本第 4.1 节的一维固结级数解。
+"""One-dimensional consolidation series of You-Yoshioka 2023 preprint Section 4.1.
 
-几何是长为 L 的柱。x=0 排水且作用压应力大小 σ_x，x=L 固定且不排水。
-α_m=1 意味着颗粒不可压，储存系数里的 1/N 取 0，S=φ c_f。
+The geometry is a column of length L. At x=0 the column is drained and a compressive stress of magnitude sigma_x is applied. At x=L the column is fixed and undrained.
+alpha_m=1 means that the grains are incompressible, so 1/N in the storage coefficient is 0 and S=phi c_f.
 
-预印本网页把级数写成从 m=1 起。正弦级数要表示初始压力平台 d σ_x，
-求和必须从 m=0 开始；缺掉 m=0 会丢掉主模态。这里按这个恒等式实现。
+The preprint page writes the series from m=1. A sine series that represents the initial pressure plateau d sigma_x must start at m=0. Omitting m=0 drops the fundamental mode. This file implements that identity.
 """
 from __future__ import annotations
 
@@ -24,18 +23,18 @@ def consolidation_coefficients(
     length: float,
     traction: float,
 ) -> dict[str, float]:
-    """返回解析解系数 a, b, d, c, c_m, S 以及载荷和柱长。"""
+    """Return the analytical coefficients a, b, d, c, c_m, and S, together with the load and the column length."""
     if alpha <= 0.0:
-        raise ValueError("Biot 系数必须为正")
+        raise ValueError("The Biot coefficient must be positive")
     if not math.isclose(alpha, 1.0, rel_tol=0.0, abs_tol=1e-12):
         raise ValueError(
-            "V1 按 α_m=1 取颗粒不可压，1/N=0。表 1 没有单独给出颗粒模量。"
+            "V1 takes incompressible grains at alpha_m=1, so 1/N=0. Table 1 does not give a separate grain modulus."
         )
     if poisson < 0.0 or poisson >= 0.5:
-        raise ValueError(f"泊松比必须落在 [0, 0.5) 内，收到 {poisson}")
+        raise ValueError(f"Poisson's ratio must lie in [0, 0.5), got {poisson}")
     storage = porosity * fluid_compressibility
     if storage <= 0.0:
-        raise ValueError("储存系数 S=φ c_f 必须为正")
+        raise ValueError("The storage coefficient S=phi c_f must be positive")
     uniaxial = (1.0 + poisson) * (1.0 - 2.0 * poisson) / (young * (1.0 - poisson))
     drained_over_storage = uniaxial * alpha ** 2 / storage
     b = uniaxial / (1.0 + drained_over_storage)
@@ -64,7 +63,7 @@ def _modes(x: np.ndarray, time: float, coef: dict[str, float], n_terms: int):
 
 
 def pressure(x, time: float, coef: dict[str, float], n_terms: int = 400) -> np.ndarray:
-    """孔隙压力。x=0 处每一项都是 0，x=L 是不排水端。"""
+    """Pore pressure. Every term vanishes at x=0, and x=L is the undrained end."""
     odd, decay, angle = _modes(np.atleast_1d(np.asarray(x, dtype=float)), time, coef, n_terms)
     series = np.sum((1.0 / odd) * decay * np.sin(angle), axis=0)
     values = (4.0 * coef["d"] * coef["traction"] / np.pi) * series
@@ -72,7 +71,7 @@ def pressure(x, time: float, coef: dict[str, float], n_terms: int = 400) -> np.n
 
 
 def displacement(x, time: float, coef: dict[str, float], n_terms: int = 400) -> np.ndarray:
-    """轴向位移。指向柱内为正，固定端 x=L 处恒为 0。"""
+    """Axial displacement. Positive into the column, and identically 0 at the fixed end x=L."""
     samples = np.atleast_1d(np.asarray(x, dtype=float))
     odd, decay, angle = _modes(samples, time, coef, n_terms)
     series = np.sum((1.0 / odd ** 2) * decay * np.cos(angle), axis=0)

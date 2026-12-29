@@ -1,19 +1,19 @@
-"""V3：预制缝上的固定应力，四种标量权重。
+"""V3: fixed stress on a prefabricated crack, with scalar weights.
 
-两个场景共用 ARMA 25-498 图 1、图 4 的矩形：宽 30 m、高 15 m，
-水平缝长 6 m，放在中心。坐标仍是 y 向上；他们图上的 x 从顶边向下。
-固结的底边固定，顶边 p=0 并受 2 MPa 压力，其余边不排水。
-注水四边都是辊轴，并且四边 p=0，源在缝中心。
+The two scenarios share the rectangle of ARMA 25-498 Figures 1 and 4: width 30 m, height 15 m,
+and a centered horizontal crack of length 6 m. The coordinate y still points upward. In their figures, x is measured downward from the top.
+In consolidation the base is fixed, the top has p=0 and a pressure of 2 MPa, and the other edges are undrained.
+In injection all four edges are rollers with p=0, and the source is at the crack center.
 
-相场 v=1 完好。默认只把缝线放到 v_core。core_band 打开后，缝核一整层单元的节点都是 0，
-积分点上 g=v²=0。力学刚度可以另加 mechanics_floor，只为让矩阵可分解；
-这个下限不进入任何稳定权重。L_k 的残余刚度仍然只来自 k。
-不可逆用两件事一起做：历史场 H=max ψ⁺，以及 v 不超过上一时间步。
-只靠历史场压不住预制缝，因为 g'(0)=0，没有载荷时相场方程的解是完好状态。
+The phase field v=1 is intact. By default only the crack line is set to v_core. With core_band on, every node of the one-element crack core is 0,
+so g=v^2=0 at the quadrature points. The mechanical stiffness may also take mechanics_floor, only so that the matrix can be factorized.
+That floor does not enter any stabilization weight. The residual stiffness of L_k still comes only from k.
+Irreversibility uses two conditions together: the history field H=max psi+, and v not exceeding the previous time step.
+The history field alone does not hold the prefabricated crack, because g'(0)=0 and, with no load, the phase-field equation is solved by the intact state.
 
-储存模量先取常数 M=1/(φ c_f)。α_m=1 时颗粒不可压，预印本式 (41)
-里的 (α-φ)/k_s 为零。M 不随相场变化，相场方程里也就没有 p² 项。
-稳定权重的分母是平面应变 K_dr=λ+μ，不是 3k_m。
+The storage modulus is first taken as the constant M=1/(phi c_f). When alpha_m=1 the grains are incompressible, and (alpha-phi)/k_s in preprint equation (41) is zero. M does not depend on the phase field, so the phase-field equation has no p^2 term.
+The denominator of the stabilization weight is the plane-strain modulus K_dr=lambda+mu, not 3 k_m.
+Both sides of the fixed-stress stabilization term use quadrature degree 4 on their own, so that combining them with the permeability term does not change the degree.
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ HISTORY_COLUMNS = [
 
 
 def solve_v3(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
-    """跑完一个权重和一个场景，写出步记录、扫描线和缝中心压力。"""
+    """Run one weight and one scenario, and write the step records, the scanline, and the crack-center pressure."""
     from mpi4py import MPI
 
     comm = MPI.COMM_WORLD
@@ -63,7 +63,8 @@ def solve_v3(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         _write_csv(output_dir / "scanline.csv", SCAN_COLUMNS, scan)
         _write_csv(output_dir / "history.csv", HISTORY_COLUMNS, history)
         print(
-            f"[V3] scenario={data['scenario']} weight={data['weight']} "
+            f"[V3] scenario={data['scenario']} coupling={data['coupling']} "
+            f"weight={data['weight']} "
             f"steps={len(rows)} max_iter={max(int(row['n_iter']) for row in rows)} "
             f"capped_steps={sum(int(item['capped']) for item in history)}",
             flush=True,
@@ -93,34 +94,34 @@ def solve_v3(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
 def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
     coupling = cfg.get("coupling", "fixed_stress")
     if coupling not in {"fixed_stress", "monolithic"}:
-        raise ValueError("V3 只做固定应力，以及用来对照压力的全耦合。")
+        raise ValueError("V3 runs fixed stress, and the fully coupled solve used to compare the pressure.")
     scenario = cfg.get("scenario", "consolidation")
     if scenario not in {"consolidation", "injection"}:
-        raise ValueError("V3 的 scenario 只能是 consolidation 或 injection。")
+        raise ValueError("The V3 scenario must be consolidation or injection.")
     material, geometry = cfg["material"], cfg["geometry"]
     length, height = geometry.get("length"), geometry.get("height")
     if length is None or height is None:
-        raise ValueError("V3 需要 geometry.length 和 geometry.height。")
+        raise ValueError("V3 needs geometry.length and geometry.height.")
     crack, time_cfg = cfg["crack"], cfg["time"]
     dt, t_end = float(time_cfg["dt"]), float(time_cfg["t_end"])
     n_steps = int(round(t_end / dt))
     if n_steps < 1 or abs(n_steps * dt - t_end) > 1e-8 * max(dt, 1.0):
-        raise ValueError("t_end 必须是 dt 的正整数倍。")
+        raise ValueError("t_end must be a positive integer multiple of dt.")
     alpha = float(material["alpha_m"])
     if not math.isclose(alpha, 1.0, rel_tol=0.0, abs_tol=1e-12):
-        raise ValueError("V3 按 α_m=1 取常数储存模量。表 1 没有颗粒模量。")
+        raise ValueError("V3 uses a constant storage modulus at alpha_m=1. Table 1 does not give a grain modulus.")
     moduli = drained_moduli(float(material["E"]), float(material["nu"]))
     storage = float(material["porosity"]) * float(material["fluid_compressibility"])
     if storage <= 0.0:
-        raise ValueError("储存系数 φ c_f 必须为正。")
+        raise ValueError("The storage coefficient phi c_f must be positive.")
     weight = cfg["weight"]
     name = weight["name"]
     ell = float(crack["ell"])
     h_e = element_size(cfg)
     if h_e > 0.5 * ell + 1e-14:
         print(
-            f"[V3] 警告：单元尺寸 h={h_e:.3g} 大于 ℓ/2={0.5 * ell:.3g}，"
-            "缝核过渡带没有被网格分开。",
+            f"[V3] warning: element size h={h_e:.3g} is larger than ell/2={0.5 * ell:.3g}, "
+            "and the crack-core transition band is not resolved by the mesh.",
             flush=True,
         )
     g_floor = float(crack.get("g_floor", 1e-16))
@@ -133,6 +134,53 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
         name, v_core, 0.0, alpha, moduli["K_dr"],
         weight.get("k"), weight.get("b"), g_floor, kappa,
     )
+    perm_relax = float(cfg.get("solver", {}).get("perm_relax", 1.0))
+    if not (0.0 < perm_relax <= 1.0):
+        raise ValueError("solver.perm_relax must lie in (0, 1]. The value 1 means no relaxation.")
+    perm_aitken = bool(cfg.get("solver", {}).get("perm_aitken", False))
+    perm_anderson = bool(cfg.get("solver", {}).get("perm_anderson", False))
+    if perm_aitken and perm_relax < 1.0:
+        raise ValueError("Aitken relaxation is not combined with fixed under-relaxation.")
+    if perm_anderson and (perm_relax < 1.0 or perm_aitken):
+        raise ValueError("Anderson acceleration is not combined with fixed under-relaxation or Aitken.")
+    newton_k = bool(cfg.get("solver", {}).get("newton_k", False))
+    freeze_flags = (
+        bool(cfg.get("solver", {}).get("freeze_permeability", False))
+        or bool(cfg.get("solver", {}).get("freeze_closure", False))
+        or bool(cfg.get("solver", {}).get("freeze_opening", False))
+        or bool(cfg.get("solver", {}).get("freeze_normal", False))
+    )
+    if newton_k and coupling != "monolithic":
+        raise ValueError("solver.newton_k is used only for the fully coupled solve.")
+    if newton_k and (freeze_flags or perm_relax < 1.0 or perm_aitken or perm_anderson):
+        raise ValueError("The Newton diagnostic is not combined with freeze switches, under-relaxation, Aitken, or Anderson.")
+    newton_jac_opening = bool(cfg.get("solver", {}).get("newton_jac_opening", False))
+    newton_jac_normal = bool(cfg.get("solver", {}).get("newton_jac_normal", False))
+    if (newton_jac_opening or newton_jac_normal) and not newton_k:
+        raise ValueError("Jacobian smoothing is used only for the Newton diagnostic.")
+    newton_homotopy = bool(cfg.get("solver", {}).get("newton_homotopy", False))
+    if newton_homotopy and not newton_k:
+        raise ValueError("Permeability continuation is used only for the Newton diagnostic.")
+    if newton_homotopy and (newton_jac_opening or newton_jac_normal):
+        raise ValueError("The residual and the Jacobian of the continuation diagnostic must come from the same K.")
+    picard_homotopy = bool(cfg.get("solver", {}).get("picard_homotopy", False))
+    if picard_homotopy and coupling != "monolithic":
+        raise ValueError("Picard continuation is used only for the fully coupled solve.")
+    if picard_homotopy and (
+        newton_k or freeze_flags or perm_relax < 1.0 or perm_aitken or perm_anderson
+    ):
+        raise ValueError("Picard continuation is not combined with Newton, freeze switches, or relaxation.")
+    smooth_max = bool(cfg.get("solver", {}).get("smooth_max", False))
+    smooth_max_eps = float(cfg.get("solver", {}).get("smooth_max_eps", 1.0e-8))
+    if smooth_max and coupling != "monolithic":
+        raise ValueError("The smooth-opening diagnostic is used only for the fully coupled solve.")
+    if smooth_max and (
+        newton_k or freeze_flags or perm_relax < 1.0 or perm_aitken
+        or perm_anderson or picard_homotopy
+    ):
+        raise ValueError("The smooth-opening diagnostic is not combined with Newton, freeze switches, relaxation, or continuation.")
+    if smooth_max and not (0.0 < smooth_max_eps < 1.0e-4):
+        raise ValueError("The smooth-opening width must lie in (0, 1e-4) m.")
     return {
         "scenario": scenario,
         "coupling": coupling,
@@ -168,15 +216,30 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
         "g_floor": g_floor,
         "core_band": bool(crack.get("core_band", False)),
         "mechanics_floor": float(crack.get("mechanics_floor", 0.0)),
+        "permeability_normal": _permeability_normal_name(crack),
         "w0": float(crack["initial_aperture"]),
         "h_e": h_e,
         "injection_rate": float(cfg["injection"]["rate"]),
         "injection_radius": float(cfg["injection"]["radius"]),
+        "freeze_permeability": bool(cfg.get("solver", {}).get("freeze_permeability", False)),
+        "freeze_closure": bool(cfg.get("solver", {}).get("freeze_closure", False)),
+        "freeze_opening": bool(cfg.get("solver", {}).get("freeze_opening", False)),
+        "freeze_normal": bool(cfg.get("solver", {}).get("freeze_normal", False)),
+        "newton_k": newton_k,
+        "newton_jac_opening": newton_jac_opening,
+        "newton_jac_normal": newton_jac_normal,
+        "newton_homotopy": newton_homotopy,
+        "perm_relax": perm_relax,
+        "perm_aitken": perm_aitken,
+        "perm_anderson": perm_anderson,
+        "picard_homotopy": picard_homotopy,
+        "smooth_max": smooth_max,
+        "smooth_max_eps": smooth_max_eps,
     }
 
 
 def _stabilization_floor(weight, young, poisson, h_e, half_length, K_dr):
-    """Lkappa 取配置里的 κ；Lstar 取 κ* = E' h_e/(4 a K_dr)；其余权重没有 κ。"""
+    """Lkappa uses kappa from the configuration. Lstar uses kappa* = E' h_e/(4 a K_dr). The other weights have no kappa."""
     if weight["name"] == "Lkappa":
         return float(weight["kappa"])
     if weight["name"] == "Lstar":
@@ -190,9 +253,9 @@ def _integrate(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path):
     import ufl
 
     if data["n_power"] != 2:
-        raise ValueError("第一版相场方程只实现 n=2，这时它对 v 是线性的。")
+        raise ValueError("The first version implements only n=2 in the phase-field equation, where it is linear in v.")
     if data["xi"] < 1:
-        raise ValueError("渗透率指数 ξ 必须 ≥ 1。")
+        raise ValueError("The permeability exponent xi must be >= 1.")
     msh = build_mesh(cfg)
     scalar = fem.functionspace(msh, ("Lagrange", 1))
     vector = fem.functionspace(msh, ("Lagrange", 1, (msh.geometry.dim,)))
@@ -207,29 +270,67 @@ def _integrate(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path):
     broken, cells = _broken_cell_count(msh, v)
     if msh.comm.rank == 0:
         print(
-            f"[V3] 节点全为 0 的缝核单元 {broken}/{cells}，"
-            f"core_band={data['core_band']} mechanics_floor={data['mechanics_floor']:.3g}",
+            f"[V3] coupling={data['coupling']} scenario={data['scenario']} "
+            f"weight={data['weight']}. "
+            f"crack-core cells with all nodes 0: {broken}/{cells}, "
+            f"core_band={data['core_band']} mechanics_floor={data['mechanics_floor']:.3g} "
+            f"freeze_permeability={data['freeze_permeability']} "
+            f"freeze_closure={data['freeze_closure']} "
+            f"freeze_opening={data['freeze_opening']} "
+            f"freeze_normal={data['freeze_normal']} "
+            f"newton_k={data['newton_k']} "
+            f"newton_jac_opening={data['newton_jac_opening']} "
+            f"newton_jac_normal={data['newton_jac_normal']} "
+            f"newton_homotopy={data['newton_homotopy']} "
+            f"perm_relax={data['perm_relax']:.3g} "
+            f"perm_aitken={data['perm_aitken']} "
+            f"perm_anderson={data['perm_anderson']} "
+            f"picard_homotopy={data['picard_homotopy']} "
+            f"smooth_max={data['smooth_max']} "
+            f"smooth_max_eps={data['smooth_max_eps']:.3g}",
             flush=True,
         )
     source = _injection_source(msh, data)
     trial_u, test_u = ufl.TrialFunction(vector), ufl.TestFunction(vector)
     trial_p, test_p = ufl.TrialFunction(scalar), ufl.TestFunction(scalar)
     trial_v, test_v = ufl.TrialFunction(scalar), ufl.TestFunction(scalar)
-    g_star, alpha_star, weight = _constitutive(v, u_lag, data)
-    permeability = _permeability(v, u_lag, data)
+    # The diagnostic switches change only the fully coupled solve: after a freeze, the corresponding quantity stays at the previous time-step displacement during that step.
+    # The fixed-stress path still uses the previous-iteration displacement and is not affected by these switches.
+    freeze_perm = data["coupling"] == "monolithic" and data["freeze_permeability"]
+    opening_state = u_n if freeze_perm or (
+        data["coupling"] == "monolithic" and data["freeze_opening"]) else u_lag
+    normal_state = u_n if freeze_perm or (
+        data["coupling"] == "monolithic" and data["freeze_normal"]) else u_lag
+    alpha_state = u_n if data["coupling"] == "monolithic" and data["freeze_closure"] else u_lag
+    g_star, alpha_star, weight = _constitutive(v, alpha_state, data)
+    permeability = _permeability(v, opening_state, data, normal_state)
+    theta_picard = None
+    if data["picard_homotopy"]:
+        # At every linear step, K continues from the previous time-step displacement to the lagged displacement. theta=1 recovers the original Picard iteration.
+        from dolfinx import default_scalar_type
+
+        theta_picard = fem.Constant(msh, default_scalar_type(1.0))
+        permeability = (
+            (1.0 - theta_picard) * _permeability(v, u_n, data)
+            + theta_picard * permeability
+        )
     dt = data["dt"]
     modulus = data["storage_modulus"]
+    # The stabilization term is integrated on its own. If it shares one dx with the permeability term, UFL changes the degree from the combined integrand,
+    # and L p and L p_lag on the two sides do not cancel at convergence.
+    dx_weight = ufl.dx(metadata={"quadrature_degree": 4})
     mass = (
-        test_p * trial_p / (modulus * dt)
-        + test_p * weight * trial_p / dt
-        + (1.0 / data["viscosity"]) * ufl.dot(permeability * ufl.grad(trial_p), ufl.grad(test_p))
-    ) * ufl.dx
+        test_p * trial_p / (modulus * dt) * ufl.dx
+        + test_p * weight * trial_p / dt * dx_weight
+        + (1.0 / data["viscosity"]) * ufl.dot(
+            permeability * ufl.grad(trial_p), ufl.grad(test_p)) * ufl.dx
+    )
     pressure_rhs = (
-        test_p * p_n / (modulus * dt)
-        + test_p * weight * p_lag / dt
-        - alpha_star * test_p * (ufl.div(u_lag) - ufl.div(u_n)) / dt
-        + test_p * source
-    ) * ufl.dx
+        test_p * p_n / (modulus * dt) * ufl.dx
+        + test_p * weight * p_lag / dt * dx_weight
+        - alpha_star * test_p * (ufl.div(u_lag) - ufl.div(u_n)) / dt * ufl.dx
+        + test_p * source * ufl.dx
+    )
     strain_trial = ufl.sym(ufl.grad(trial_u))
     elastic = data["moduli"]["lambda"] * ufl.tr(strain_trial) * ufl.Identity(2) + 2.0 * data["moduli"]["mu"] * strain_trial
     momentum = ufl.inner(g_star * elastic, ufl.sym(ufl.grad(test_u))) * ufl.dx
@@ -242,7 +343,50 @@ def _integrate(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path):
         phase_form, phase_rhs, u=v, bcs=[],
         petsc_options_prefix="v3_phase_", petsc_options=_direct_options(),
     )
-    if data["coupling"] == "monolithic":
+    if data["coupling"] == "monolithic" and data["newton_k"]:
+        # The permeability in the residual uses the unknown displacement. The momentum, storage, and previous-time-step terms keep their original form.
+        from dolfinx import default_scalar_type
+        from dolfinx.fem.forms import derivative_block
+        from dolfinx.fem.petsc import NonlinearProblem
+
+        theta = fem.Constant(msh, default_scalar_type(1.0))
+        if data["newton_homotopy"]:
+            # The residual and the Jacobian use the same K(theta). theta=1 recovers the original K(u).
+            permeability_u = (
+                (1.0 - theta) * _permeability(v, u_n, data)
+                + theta * _permeability(v, u, data)
+            )
+        else:
+            permeability_u = _permeability(v, u, data)
+        residual_u, residual_p = _newton_residual(
+            u, p, u_n, p_n, v, test_u, test_p, traction, ds, source,
+            g_star, alpha_star, permeability_u, data, modulus, dt)
+        jacobian = None
+        if data["newton_jac_opening"] or data["newton_jac_normal"]:
+            # The residual keeps the original K. Only the Jacobian changes the kinks, and the discrete problem is unchanged.
+            permeability_j = _permeability(
+                v, u, data,
+                smooth_opening=data["newton_jac_opening"],
+                safe_normal=data["newton_jac_normal"],
+            )
+            jac_u, jac_p = _newton_residual(
+                u, p, u_n, p_n, v, test_u, test_p, traction, ds, source,
+                g_star, alpha_star, permeability_j, data, modulus, dt)
+            jacobian = derivative_block([jac_u, jac_p], [u, p])
+        coupled = NonlinearProblem(
+            [residual_u, residual_p],
+            [u, p],
+            J=jacobian,
+            bcs=[*displacement_bc, *pressure_bc],
+            petsc_options_prefix="v3_mono_newton_",
+            petsc_options=_newton_options(maxstep=1.0e20 if data["newton_homotopy"] else None),
+        )
+        if data["newton_homotopy"]:
+            advance = lambda: _monolithic_homotopy(coupled, u, p, u_n, p_n, theta, data)
+        else:
+            advance = lambda: _monolithic_newton(coupled, u, p, data)
+        phase_changed = None
+    elif data["coupling"] == "monolithic":
         coupled = LinearProblem(
             [[momentum, -alpha_star * trial_p * ufl.div(test_u) * ufl.dx],
              [alpha_star * test_p * ufl.div(trial_u) / dt * ufl.dx, _mass_without_weight(
@@ -254,7 +398,11 @@ def _integrate(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path):
             petsc_options_prefix="v3_mono_",
             petsc_options=_direct_options(),
         )
-        advance = lambda: _monolithic(coupled, u, p, u_lag, p_lag, data)
+        if data["picard_homotopy"]:
+            advance = lambda: _picard_homotopy(
+                coupled, u, p, u_lag, p_lag, theta_picard, data)
+        else:
+            advance = lambda: _monolithic(coupled, u, p, u_lag, p_lag, data)
         phase_changed = None
     else:
         flow = LinearProblem(
@@ -272,6 +420,26 @@ def _integrate(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path):
         n_iter, n_outer, capped = _stagger(
             advance, phase, v, v_ceiling, history, psi, data, phase_changed,
         )
+        if capped and (data.get("newton_homotopy") or data.get("picard_homotopy")):
+            # Unconverged displacement and pressure are not passed to the next time step.
+            _copy(u, u_n)
+            _copy(p, p_n)
+            if msh.comm.rank == 0:
+                print(f"[V3] step={step} did not converge; later time steps are stopped.", flush=True)
+            point_pressure = _sample_point(p, point)
+            min_phase = _global_min(v)
+            pressure_norm = _l2(msh.comm, p ** 2 * ufl.dx)
+            rows.append({
+                "step": step, "time": step * dt, "n_iter": n_iter,
+                "pressure_l2": "", "aperture_u_plus_l2": "", "aperture_opening_l2": "",
+            })
+            trace.append({
+                "time": step * dt, "n_iter": n_iter, "n_outer": n_outer, "capped": 1,
+                "point_pressure": point_pressure, "min_phase": min_phase,
+                "pressure_l2_norm": pressure_norm,
+            })
+            scan.extend(_scanline(u, p, v, step * dt, data))
+            break
         _copy(u_n, u)
         _copy(p_n, p)
         _copy(v_ceiling, v)
@@ -308,8 +476,37 @@ def _integrate(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path):
     return rows, scan, trace
 
 
+def _newton_residual(
+    u, p, u_n, p_n, v, test_u, test_p, traction, ds, source,
+    g_star, alpha_star, permeability, data, modulus, dt,
+):
+    """Fully coupled residual. The caller chooses the permeability, and the momentum and storage terms keep their original form."""
+    import ufl
+
+    strain_u = ufl.sym(ufl.grad(u))
+    stress_u = (
+        data["moduli"]["lambda"] * ufl.tr(strain_u) * ufl.Identity(2)
+        + 2.0 * data["moduli"]["mu"] * strain_u
+    )
+    residual_u = (
+        ufl.inner(g_star * stress_u, ufl.sym(ufl.grad(test_u))) * ufl.dx
+        - alpha_star * p * ufl.div(test_u) * ufl.dx
+        - ufl.dot(traction, test_u) * ds
+    )
+    residual_p = (
+        alpha_star * test_p * ufl.div(u) / dt
+        + test_p * p / (modulus * dt)
+        + (1.0 / data["viscosity"]) * ufl.dot(
+            permeability * ufl.grad(p), ufl.grad(test_p))
+        - test_p * p_n / (modulus * dt)
+        - alpha_star * test_p * ufl.div(u_n) / dt
+        - test_p * source
+    ) * ufl.dx
+    return residual_u, residual_p
+
+
 def _mass_without_weight(test_p, trial_p, permeability, data, modulus):
-    """全耦合的压力块。没有固定应力的稳定项。"""
+    """Pressure block of the fully coupled solve. It has no fixed-stress stabilization term."""
     import ufl
 
     return (
@@ -319,7 +516,7 @@ def _mass_without_weight(test_p, trial_p, permeability, data, modulus):
 
 
 def _pressure_history(test_p, p_n, u_n, alpha_star, source, data, modulus):
-    """全耦合右端：上一时间步的储存和体积应变，加上源。"""
+    """Right-hand side of the fully coupled solve: storage and volumetric strain from the previous time step, plus the source."""
     import ufl
 
     return (
@@ -330,7 +527,7 @@ def _pressure_history(test_p, p_n, u_n, alpha_star, source, data, modulus):
 
 
 def mechanics_problem(momentum, rhs, u, bcs, prefix, options, data):
-    """reuse_mechanics 打开时矩阵只在相场变化后分解；关闭时每次迭代重组，用来核对。"""
+    """With reuse_mechanics on, the matrix is factorized only after the phase field changes. With it off, the matrix is rebuilt at every iteration as a check."""
     from dolfinx.fem.petsc import LinearProblem
     from solver.linear import FactoredProblem
 
@@ -339,10 +536,10 @@ def mechanics_problem(momentum, rhs, u, bcs, prefix, options, data):
 
 
 def _stagger(advance, phase, v, v_ceiling, history, psi, data, phase_changed=None):
-    """内层把 (u, p) 解完，随后解一次相场。v 被投影回天花板，预制缝不会愈合。
+    """The inner loop solves (u, p), and then the phase field is solved once. v is projected back to the ceiling, so the prefabricated crack does not heal.
 
-    phase_changed 在每次相场更新后调用，通知力学问题重新分解矩阵。
-    返回的 n_iter 是最后一次内层的迭代数；各次外层之和记在 data["step_total_iter"]。
+    phase_changed is called after every phase-field update and tells the mechanical problem to factorize the matrix again.
+    The returned n_iter is the iteration count of the last inner loop. The sum over the outer loops is stored in data["step_total_iter"].
     """
     import ufl
 
@@ -355,11 +552,11 @@ def _stagger(advance, phase, v, v_ceiling, history, psi, data, phase_changed=Non
         n_iter, capped = advance()
         data["step_total_iter"] += n_iter
         if capped:
-            # 未收敛的位移不写入历史场，也不用来改相场。
+            # Unconverged displacement is not written into the history field and is not used to update the phase field.
             break
         _update_history(history, psi)
         phase.solve()
-        _require_converged(phase, "相场")
+        _require_converged(phase, "phase field")
         _project_phase(v, v_ceiling)
         if phase_changed is not None:
             phase_changed()
@@ -384,30 +581,223 @@ def _log_iteration(comm, kind: str, iteration: int, rel_p: float, rel_u: float, 
     )
 
 
-def _monolithic(problem, u, p, u_lag, p_lag, data) -> tuple[int, bool]:
-    """渗透率用上一次位移。反复解同一个全耦合系统，直到 (u, p) 不再变。"""
+def _monolithic_homotopy(problem, u, p, u_n, p_n, theta, data) -> tuple[int, bool]:
+    """Continue from the frozen K(u_n) to K(u). On every stage the residual and the Jacobian use the same K."""
+    from dolfinx import default_scalar_type
+
+    total = 0
+    saved_u = fem_copy(u)
+    saved_p = fem_copy(p)
+    for value in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+        theta.value = default_scalar_type(value)
+        n_iter, capped = _monolithic_newton(problem, u, p, data)
+        total += n_iter
+        if u.function_space.mesh.comm.rank == 0:
+            print(
+                f"[{_log_tag(data)}] homotopy theta={value:.1f} "
+                f"iter={n_iter} capped={int(capped)}",
+                flush=True,
+            )
+        if capped:
+            _copy(u, saved_u)
+            _copy(p, saved_p)
+            return total, True
+        _copy(saved_u, u)
+        _copy(saved_p, p)
+    return total, False
+
+
+def fem_copy(source):
+    from dolfinx import fem
+
+    copied = fem.Function(source.function_space)
+    _copy(copied, source)
+    return copied
+
+
+def _monolithic_newton(problem, u, p, data) -> tuple[int, bool]:
+    """Assemble K(u) from the current displacement, and use SNES to find (u, p) with zero residual."""
     import ufl
+    from dolfinx import fem
 
     comm = u.function_space.mesh.comm
+    state = data.setdefault("_newton_monitor", {})
+    if "u_prev" not in state:
+        state["u_prev"] = fem.Function(u.function_space)
+        state["p_prev"] = fem.Function(p.function_space)
+        state["last"] = {"rel_p": math.inf, "rel_u": math.inf}
+
+        def monitor(snes, iteration, residual_norm):
+            u_prev = state["u_prev"]
+            p_prev = state["p_prev"]
+            pressure_change = _l2(comm, (p - p_prev) ** 2 * ufl.dx)
+            displacement_change = _l2(comm, ufl.inner(u - u_prev, u - u_prev) * ufl.dx)
+            pressure_norm = _l2(comm, p ** 2 * ufl.dx)
+            displacement_norm = _l2(comm, ufl.inner(u, u) * ufl.dx)
+            state["last"]["rel_p"] = _relative(pressure_change, pressure_norm)
+            state["last"]["rel_u"] = _relative(displacement_change, displacement_norm)
+            if int(data.get("log_every", 0)) > 0 and comm.rank == 0:
+                ru, rp = _block_norms_from_vector(problem.b, comm)
+                print(
+                    f"[{_log_tag(data)}] Newton iter={iteration} "
+                    f"residual={residual_norm:.3e} ru={ru:.3e} rp={rp:.3e} "
+                    f"rel_p={state['last']['rel_p']:.3e} rel_u={state['last']['rel_u']:.3e} "
+                    f"||p||={pressure_norm:.3e}",
+                    flush=True,
+                )
+            if not (math.isfinite(residual_norm) and math.isfinite(pressure_norm)
+                    and math.isfinite(displacement_norm)):
+                raise FloatingPointError(f"Newton produced NaN or Inf at iteration {iteration}")
+            _copy(u_prev, u)
+            _copy(p_prev, p)
+
+        problem.solver.setMonitor(monitor)
+    _copy(state["u_prev"], u)
+    _copy(state["p_prev"], p)
+    state["last"] = {"rel_p": math.inf, "rel_u": math.inf}
+    ru0, rp0 = _newton_block_residuals(problem, comm)
+    residual0 = math.hypot(ru0, rp0)
+    if comm.rank == 0 and int(data.get("log_every", 0)) > 0:
+        print(
+            f"[{_log_tag(data)}] Newton initial ru={ru0:.3e} rp={rp0:.3e}",
+            flush=True,
+        )
+    problem.solve()
+    reason = int(problem.solver.getConvergedReason())
+    n_iter = int(problem.solver.getIterationNumber())
+    residual = float(problem.solver.getFunctionNorm())
+    ru, rp = _newton_block_residuals(problem, comm)
+    last = state["last"]
+    rtol, atol, _, _ = problem.solver.getTolerances()
+    # If one block starts with a zero residual, the combined residual is used as the reference so that an already small residual is not judged as a failure.
+    ref_u = ru0 if ru0 > 0.0 else residual0
+    ref_p = rp0 if rp0 > 0.0 else residual0
+    block_ok = (
+        ru <= atol + rtol * ref_u
+        and rp <= atol + rtol * ref_p
+    )
+    if comm.rank == 0:
+        print(
+            f"[{_log_tag(data)}] Newton finished iter={n_iter} reason={reason} "
+            f"residual={residual:.3e} ru={ru:.3e} rp={rp:.3e} "
+            f"rel_p={last['rel_p']:.3e} rel_u={last['rel_u']:.3e}",
+            flush=True,
+        )
+    if not (math.isfinite(residual) and math.isfinite(ru) and math.isfinite(rp)):
+        raise FloatingPointError("The Newton residual contains NaN or Inf")
+    # The combined residual can be dominated by the pressure block. Both the displacement block and the pressure block must decrease.
+    return n_iter, reason <= 0 or not block_ok
+
+
+def _picard_homotopy(problem, u, p, u_lag, p_lag, theta, data) -> tuple[int, bool]:
+    """Continue from the frozen K(u_n) to the K given by the lagged displacement. theta=1 recovers the original Picard iteration."""
+    from dolfinx import default_scalar_type
+
+    total = 0
+    saved_u = fem_copy(u)
+    saved_p = fem_copy(p)
+    for value in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+        theta.value = default_scalar_type(value)
+        n_iter, capped = _monolithic(problem, u, p, u_lag, p_lag, data)
+        total += n_iter
+        if u.function_space.mesh.comm.rank == 0:
+            print(
+                f"[{_log_tag(data)}] picard homotopy theta={value:.1f} "
+                f"iter={n_iter} capped={int(capped)}",
+                flush=True,
+            )
+        if capped:
+            _copy(u, saved_u)
+            _copy(p, saved_p)
+            return total, True
+        _copy(saved_u, u)
+        _copy(saved_p, p)
+    return total, False
+
+
+def _monolithic(problem, u, p, u_lag, p_lag, data) -> tuple[int, bool]:
+    """The permeability uses the previous displacement. The same fully coupled system is solved until (u, p) no longer changes.
+
+    When perm_relax=1, the next permeability still uses the displacement just solved, as in the original algorithm.
+    When perm_relax<1, only the displacement used to update the permeability is under-relaxed. Convergence still uses the unrelaxed
+    relative increments of pressure and displacement. After those increments pass, the unrelaxed displacement is checked once more to confirm that the iteration has returned to
+    the original discrete problem rather than stopping on the relaxed lag.
+    When perm_aitken is on, the relaxation factor is updated from two successive lagged residuals by the Aitken formula.
+    When perm_anderson is on, the most recent lagged residuals are mixed by Anderson.
+    """
+    import ufl
+    from dolfinx import fem
+
+    comm = u.function_space.mesh.comm
+    omega = float(data.get("perm_relax", 1.0))
+    aitken = bool(data.get("perm_aitken", False))
+    anderson = bool(data.get("perm_anderson", False))
+    if not (0.0 < omega <= 1.0):
+        raise ValueError("The permeability-displacement relaxation factor must lie in (0, 1].")
+    u_prev = fem.Function(u.function_space)
+    # Every time step starts from the current displacement. The permeability of the first step still uses the previous time-step displacement.
+    _copy(u_lag, u)
     last_pressure = last_displacement = math.inf
+    confirming = False
+    residual_prev = None
+    omega_prev = 1.0
+    g_hist: list = []
+    f_hist: list = []
+    relaxed = aitken or anderson or omega < 1.0
     for iteration in range(1, data["max_iter"] + 1):
-        _copy(u_lag, u)
+        _copy(u_prev, u)
         _copy(p_lag, p)
         problem.solve()
-        _require_converged(problem, "全耦合")
+        _require_converged(problem, "fully coupled")
         pressure_change = _l2(comm, (p - p_lag) ** 2 * ufl.dx)
-        displacement_change = _l2(comm, ufl.inner(u - u_lag, u - u_lag) * ufl.dx)
+        displacement_change = _l2(comm, ufl.inner(u - u_prev, u - u_prev) * ufl.dx)
         pressure_norm = _l2(comm, p ** 2 * ufl.dx)
         displacement_norm = _l2(comm, ufl.inner(u, u) * ufl.dx)
         last_pressure = _relative(pressure_change, pressure_norm)
         last_displacement = _relative(displacement_change, displacement_norm)
-        _log_iteration(comm, "全耦合", iteration, last_pressure, last_displacement, pressure_norm, data)
+        _log_iteration(comm, "fully coupled", iteration, last_pressure, last_displacement, pressure_norm, data)
+        if not (math.isfinite(pressure_norm) and math.isfinite(displacement_norm)):
+            if comm.rank == 0:
+                print(f"[{_log_tag(data)}] fully coupled produced NaN or Inf at iteration {iteration}", flush=True)
+            raise FloatingPointError(f"fully coupled diverged at iteration {iteration}")
         if last_pressure < data["rel_tol"] and last_displacement < data["rel_tol"]:
-            return iteration, False
+            if not relaxed or confirming:
+                return iteration, False
+            # The relaxed lagged displacement may still differ from the current solution. The next pass uses the unrelaxed displacement.
+            _copy(u_lag, u)
+            confirming = True
+            g_hist.clear()
+            f_hist.clear()
+            continue
+        confirming = False
+        if anderson:
+            g_hist.append(_owned_values(u))
+            f_hist.append(_owned_values(u) - _owned_values(u_lag))
+            mixed = _anderson_mix(g_hist, f_hist, comm)
+            size = mixed.size
+            u_lag.x.array[:size] = mixed
+            u_lag.x.scatter_forward()
+        elif aitken:
+            residual = _owned_values(u) - _owned_values(u_lag)
+            omega_now = _aitken_omega(residual, residual_prev, omega_prev, comm)
+            if int(data.get("log_every", 0)) > 0 and comm.rank == 0:
+                print(
+                    f"[{_log_tag(data)}] Aitken iter={iteration} omega={omega_now:.3e}",
+                    flush=True,
+                )
+            u_lag.x.array[:] = u_lag.x.array + omega_now * (u.x.array - u_lag.x.array)
+            u_lag.x.scatter_forward()
+            residual_prev = residual
+            omega_prev = omega_now
+        elif omega >= 1.0:
+            _copy(u_lag, u)
+        else:
+            u_lag.x.array[:] = (1.0 - omega) * u_lag.x.array + omega * u.x.array
+            u_lag.x.scatter_forward()
     if comm.rank == 0:
         print(
-            f"[{_log_tag(data)}] 全耦合达到上限 {data['max_iter']}："
-            f"压力增量 {last_pressure:.3e}，位移增量 {last_displacement:.3e}",
+            f"[{_log_tag(data)}] fully coupled reached the cap {data['max_iter']}: "
+            f"pressure increment {last_pressure:.3e}, displacement increment {last_displacement:.3e}",
             flush=True,
         )
     return data["max_iter"], True
@@ -423,17 +813,17 @@ def _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data) -> tuple[int, bool]
         _copy(p_lag, p)
         try:
             flow.solve()
-            _require_converged(flow, "固定应力压力")
+            _require_converged(flow, "fixed-stress pressure")
         except Exception:
             if comm.rank == 0:
-                print(f"[{_log_tag(data)}] 固定应力压力方程在第 {iteration} 次失败", flush=True)
+                print(f"[{_log_tag(data)}] fixed-stress pressure equation failed at iteration {iteration}", flush=True)
             raise
         try:
             mechanics.solve()
-            _require_converged(mechanics, "固定应力位移")
+            _require_converged(mechanics, "fixed-stress displacement")
         except Exception:
             if comm.rank == 0:
-                print(f"[{_log_tag(data)}] 固定应力位移方程在第 {iteration} 次失败", flush=True)
+                print(f"[{_log_tag(data)}] fixed-stress displacement equation failed at iteration {iteration}", flush=True)
             raise
         pressure_change = _l2(comm, (p - p_lag) ** 2 * ufl.dx)
         displacement_change = _l2(comm, ufl.inner(u - u_lag, u - u_lag) * ufl.dx)
@@ -441,24 +831,24 @@ def _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data) -> tuple[int, bool]
         displacement_norm = _l2(comm, ufl.inner(u, u) * ufl.dx)
         last_pressure = _relative(pressure_change, pressure_norm)
         last_displacement = _relative(displacement_change, displacement_norm)
-        _log_iteration(comm, "固定应力", iteration, last_pressure, last_displacement, pressure_norm, data)
+        _log_iteration(comm, "fixed stress", iteration, last_pressure, last_displacement, pressure_norm, data)
         if not (math.isfinite(pressure_norm) and math.isfinite(displacement_norm)):
             if comm.rank == 0:
-                print(f"[{_log_tag(data)}] 固定应力在第 {iteration} 次出现 NaN 或 Inf", flush=True)
-            raise FloatingPointError(f"固定应力在第 {iteration} 次迭代发散")
+                print(f"[{_log_tag(data)}] fixed stress produced NaN or Inf at iteration {iteration}", flush=True)
+            raise FloatingPointError(f"fixed stress diverged at iteration {iteration}")
         if last_pressure < data["rel_tol"] and last_displacement < data["rel_tol"]:
             return iteration, False
     if comm.rank == 0:
         print(
-            f"[{_log_tag(data)}] 固定应力达到上限 {data['max_iter']}："
-            f"压力增量 {last_pressure:.3e}，位移增量 {last_displacement:.3e}",
+            f"[{_log_tag(data)}] fixed stress reached the cap {data['max_iter']}: "
+            f"pressure increment {last_pressure:.3e}, displacement increment {last_displacement:.3e}",
             flush=True,
         )
     return data["max_iter"], True
 
 
 def _constitutive(v, u_lag, data: dict[str, Any]):
-    """g_star、α_star 和 L。都只依赖已冻结的 v 和上一次位移。"""
+    """g_star, alpha_star, and L. They depend only on the frozen v and the previous displacement."""
     import ufl
 
     vv = ufl.min_value(ufl.max_value(v, 0.0), 1.0)
@@ -467,8 +857,8 @@ def _constitutive(v, u_lag, data: dict[str, Any]):
         trace = ufl.tr(ufl.sym(ufl.grad(u_lag)))
         opened = ufl.conditional(ufl.ge(trace, 0.0), 1.0, 0.0)
     else:
-        # α_m<1 时闭合判据逐单元切换 α，两排软缝核的中线节点可以只拉伸一排，
-        # 储流量只计被拉伸的一排，真实体积却不变。持续受压的缝关掉判据。
+        # When alpha_m<1, the closure test switches alpha cell by cell. A midline node of two soft crack-core rows can stretch only one row,
+        # so storage counts only the stretched row while the true volume is unchanged. A crack that stays in compression turns the test off.
         opened = 1.0
     alpha = 1.0 - (g * opened + (1.0 - opened)) * (1.0 - data["alpha"])
     k, b = data["k"], data["b"]
@@ -481,9 +871,9 @@ def _constitutive(v, u_lag, data: dict[str, Any]):
         beta = vv ** (1.0 + b)
         g_star, alpha_star = (1.0 - k) * g + k, data["alpha"] * beta
     else:
-        raise ValueError(f"不支持的权重 {name}")
+        raise ValueError(f"unsupported weight {name}")
     if data["mechanics_floor"] > 0.0:
-        # 只垫力学矩阵，好让 v=0 的缝核单元可以分解。不写入任何 L。
+        # The floor is added only to the mechanical matrix so that crack-core cells with v=0 can be factorized. It is not written into any L.
         g_star = ufl.max_value(g_star, data["mechanics_floor"])
     K_dr = data["moduli"]["K_dr"]
     if name == "L0":
@@ -491,7 +881,7 @@ def _constitutive(v, u_lag, data: dict[str, Any]):
     elif name == "Lloc":
         weight = alpha ** 2 / (ufl.max_value(g, data["g_floor"]) * K_dr)
     elif name in {"Lkappa", "Lstar"}:
-        # V5 的 Lstar 传入 fem.Constant，每个时间步按缝长更新。
+        # V5 passes Lstar as a fem.Constant and updates it from the crack length at every time step.
         weight = alpha ** 2 / (ufl.max_value(g, data["kappa"]) * K_dr)
     elif name == "Lk":
         weight = alpha ** 2 / (((1.0 - k) * g + k) * K_dr)
@@ -505,28 +895,58 @@ def _constitutive(v, u_lag, data: dict[str, Any]):
     return g_star, alpha_star, weight
 
 
-def _permeability(v, u_lag, data: dict[str, Any]):
-    """K = K_m I + (1-v)^ξ w²/12 (I-n⊗n)，w 不小于预制开度在缝上的值。"""
+def _permeability(v, u_lag, data: dict[str, Any], u_normal=None,
+                 smooth_opening=False, safe_normal=False):
+    """K = K_m I + (1-v)^xi w^2/12 (I-n tensor n), with w not smaller than the prefabricated opening on the crack.
+
+    The opening uses u_lag. The principal direction also uses u_lag by default. A diagnostic may use another displacement.
+    smooth_opening and safe_normal are used only in the Newton Jacobian and do not change the default residual.
+    When solver.smooth_max is on, max(w, 0) in the residual is replaced by the square-root smooth formula.
+    """
     import ufl
 
     vv = ufl.min_value(ufl.max_value(v, 0.0), 1.0)
     strain = ufl.sym(ufl.grad(u_lag))
     intact = max(1.0 - data["v_core"], 1e-15)
     opening = data["w0"] * (1.0 - vv) / intact + data["h_e"] * ufl.tr(strain)
-    opening = ufl.max_value(opening, 0.0)
+    if smooth_opening or data.get("smooth_max", False):
+        # Square-root smoothing: positive everywhere and differentiable everywhere. The width is in meters.
+        eps = 1.0e-8 if smooth_opening else float(data["smooth_max_eps"])
+        opening = 0.5 * (opening + ufl.sqrt(opening * opening + eps * eps))
+    else:
+        opening = ufl.max_value(opening, 0.0)
     enhanced = (1.0 - vv) ** data["xi"] * opening * opening / 12.0
-    normal = _principal_normal(strain)
+    if data.get("permeability_normal", "principal") == "ey":
+        # Geometric normal of the horizontal prefabricated crack. With storage and alpha_m=1, the principal-strain normal flips in the transition band.
+        normal = ufl.as_vector((0.0, 1.0))
+    else:
+        normal_strain = strain if u_normal is None else ufl.sym(ufl.grad(u_normal))
+        normal = _principal_normal(normal_strain, safe=safe_normal)
     tangent = ufl.Identity(2) - ufl.outer(normal, normal)
     return data["permeability"] * ufl.Identity(2) + enhanced * tangent
 
 
-def _principal_normal(strain):
-    """最大主应变方向。剪应变可以忽略时退回预制缝的法向 e_y。"""
+def _permeability_normal_name(crack: dict[str, Any]) -> str:
+    """principal uses the principal-strain direction. ey fixes the normal to e_y of the horizontal prefabricated crack."""
+    name = str(crack.get("permeability_normal", "principal"))
+    if name not in {"principal", "ey"}:
+        raise ValueError("crack.permeability_normal must be principal or ey.")
+    return name
+
+
+def _principal_normal(strain, safe=False):
+    """Direction of the maximum principal strain. When the shear strain can be neglected, the direction returns to the prefabricated-crack normal e_y."""
     import ufl
 
     e00, e11, e01 = strain[0, 0], strain[1, 1], strain[0, 1]
     difference = e00 - e11
     discriminant = ufl.sqrt(difference * difference + 4.0 * e01 * e01)
+    if safe:
+        # Used only in the Jacobian. At zero strain the vertical normal strain is raised by 1e-12 so that the principal direction returns to e_y
+        # and the derivative of atan2 stays defined. The residual still uses the original fallback.
+        difference = e00 - (e11 + 1.0e-12)
+        theta = 0.5 * ufl.atan2(2.0 * e01, difference)
+        return ufl.as_vector((ufl.cos(theta), ufl.sin(theta)))
     theta = 0.5 * ufl.atan2(2.0 * e01, difference)
     normal = ufl.as_vector((ufl.cos(theta), ufl.sin(theta)))
     fallback = ufl.as_vector((0.0, 1.0))
@@ -534,7 +954,7 @@ def _principal_normal(strain):
 
 
 def _phase_forms(trial, test, history, data: dict[str, Any]):
-    """n=2 时相场方程对 v 线性。梯度项取能量变分的正号。"""
+    """For n=2 the phase-field equation is linear in v. The gradient term takes the positive sign of the energy variation."""
     import ufl
 
     c_n = crack_density_constant(data["n_power"])
@@ -551,7 +971,7 @@ def _phase_forms(trial, test, history, data: dict[str, Any]):
 
 
 def _strain_energy(u, data: dict[str, Any]):
-    """未做体积–偏差分解，驱动能用完整的线弹性能。"""
+    """There is no volumetric-deviatoric split. The driving energy is the full linear elastic energy."""
     import ufl
 
     strain = ufl.sym(ufl.grad(u))
@@ -567,14 +987,14 @@ def _initialize_phase(v, data: dict[str, Any]) -> None:
         coordinates[:, 0], coordinates[:, 1], data["x0"], data["x1"], data["crack_y"])
     values = initial_phase(distance, data["ell"], data["v_core"])
     if data["core_band"]:
-        # 距离不超过一个单元的节点全部置零，夹在中间的单元三个节点都是 0。
+        # Every node within one element of the crack is set to zero, so the cells between them have all three nodes equal to 0.
         values = np.where(distance <= data["h_e"] + 1e-12, 0.0, values)
     v.x.array[:owned] = values
     v.x.scatter_forward()
 
 
 def _broken_cell_count(msh, v) -> tuple[int, int]:
-    """三个节点都是 0 的单元。P1 在这种单元的积分点上 g=0。"""
+    """Cells whose three nodes are all 0. For P1, g=0 at the quadrature points of such a cell."""
     from mpi4py import MPI
 
     tdim = msh.topology.dim
@@ -597,7 +1017,7 @@ def _distance_to_segment(x, y, x0: float, x1: float, y_crack: float) -> np.ndarr
 
 
 def _injection_source(msh, data: dict[str, Any]):
-    """把 Q 均匀铺到缝中心附近的单元上，使积分等于 Q。固结时为零。"""
+    """Spread Q uniformly over the cells near the crack center so that the integral equals Q. It is zero in consolidation."""
     from dolfinx import fem
 
     source = fem.Function(fem.functionspace(msh, ("DG", 0)))
@@ -627,7 +1047,7 @@ def _injection_source(msh, data: dict[str, Any]):
     from mpi4py import MPI
     total_area = msh.comm.allreduce(local_area, op=MPI.SUM)
     if total_area <= 0.0:
-        raise RuntimeError("注水没有找到承载单元。")
+        raise RuntimeError("Injection found no supporting cells.")
     intensity = data["injection_rate"] / total_area
     dofmap = source.function_space.dofmap
     for index in chosen:
@@ -648,7 +1068,7 @@ def _boundary(msh, data: dict[str, Any], vector, scalar):
     top = mesh.locate_entities_boundary(msh, facet_dim, lambda x: np.isclose(x[1], height))
     zero = default_scalar_type(0.0)
     if data["scenario"] == "consolidation":
-        # 图 1：底边固定，顶边排水并受压。拉应力为正，压应力的外法向分量向下。
+        # Figure 1: the base is fixed, and the top is drained and loaded in compression. Tensile stress is positive, and the outward-normal component of a compressive stress points downward.
         displacement_bc = [
             fem.dirichletbc(zero, fem.locate_dofs_topological(vector.sub(0), facet_dim, bottom), vector.sub(0)),
             fem.dirichletbc(zero, fem.locate_dofs_topological(vector.sub(1), facet_dim, bottom), vector.sub(1)),
@@ -659,7 +1079,7 @@ def _boundary(msh, data: dict[str, Any], vector, scalar):
         tagged = np.sort(top)
         traction_value = np.array([0.0, -data["traction"]], dtype=default_scalar_type)
     else:
-        # 图 4：四边辊轴，四边 p=0。切向自由。
+        # Figure 4: rollers on all four edges, and p=0 on all four edges. The tangential displacement is free.
         vertical_sides = np.unique(np.concatenate((left, right)))
         horizontal_sides = np.unique(np.concatenate((bottom, top)))
         all_edges = np.unique(np.concatenate((vertical_sides, horizontal_sides)))
@@ -697,14 +1117,14 @@ def _project_phase(v, ceiling) -> None:
 
 
 def _scanline(u, p, v, time: float, data: dict[str, Any]):
-    """过域中心的竖直线。x 从排水顶边向下量，与 ARMA 图 2、图 3 的横轴同一方向。"""
+    """Vertical line through the domain center. x is measured downward from the drained top, in the same direction as the horizontal axis of ARMA Figures 2 and 3."""
     uy = u.sub(1).collapse()
     x_target = 0.5 * data["length"]
     y_p, p_values = _nodal_vertical(p.function_space, p.x.array, x_target)
     y_v, v_values = _nodal_vertical(v.function_space, v.x.array, x_target)
     y_u, u_values = _nodal_vertical(uy.function_space, uy.x.array, x_target)
     if len(y_p) != len(y_v) or len(y_p) != len(y_u):
-        raise RuntimeError("扫描线上三个场的节点数不一致。")
+        raise RuntimeError("The three fields on the scanline do not have the same number of nodes.")
     location = data["height"] - y_p
     gathered = p.function_space.mesh.comm.gather(
         np.column_stack((location, p_values, v_values, u_values)), root=0)
@@ -771,6 +1191,58 @@ def _write_fields(msh, u, p, v, time: float, output_dir: Path) -> None:
         handle.write_function(v, time)
 
 
+def _owned_values(func):
+    """Extract the degrees of freedom owned by this process, for the Aitken inner product."""
+    space = func.function_space
+    size = space.dofmap.index_map.size_local * space.dofmap.index_map_bs
+    return np.array(func.x.array[:size], copy=True)
+
+
+def _anderson_mix(g_hist, f_hist, comm, depth: int = 3):
+    """Mix the most recent Picard residuals by Anderson. If the equation is ill-conditioned, return the latest displacement."""
+    from mpi4py import MPI
+
+    newest = g_hist[-1]
+    depth = min(depth, len(f_hist) - 1)
+    if depth < 1:
+        return newest
+    residual = f_hist[-1]
+    columns = np.column_stack([residual - f_hist[-1 - i] for i in range(1, depth + 1)])
+    gram = columns.T @ columns
+    rhs = columns.T @ residual
+    gram = comm.allreduce(gram, op=MPI.SUM)
+    rhs = comm.allreduce(rhs, op=MPI.SUM)
+    try:
+        gamma = np.linalg.solve(gram, rhs)
+    except np.linalg.LinAlgError:
+        return newest
+    if not np.all(np.isfinite(gamma)):
+        return newest
+    mixed = newest.copy()
+    for i, coeff in enumerate(gamma, start=1):
+        mixed -= coeff * (g_hist[-1] - g_hist[-1 - i])
+    if not np.all(np.isfinite(mixed)):
+        return newest
+    return mixed
+
+
+def _aitken_omega(residual, residual_prev, omega_prev: float, comm) -> float:
+    """Update the relaxation factor from two successive lagged residuals. If the formula fails, return 0.5."""
+    from mpi4py import MPI
+
+    if residual_prev is None:
+        return 1.0
+    delta = residual - residual_prev
+    denom = float(comm.allreduce(float(np.dot(delta, delta)), op=MPI.SUM))
+    if denom < 1e-30:
+        return omega_prev
+    numer = float(comm.allreduce(float(np.dot(residual_prev, delta)), op=MPI.SUM))
+    omega = -omega_prev * numer / denom
+    if not math.isfinite(omega):
+        return 0.5
+    return min(1.5, max(0.05, omega))
+
+
 def _copy(target, source) -> None:
     target.x.array[:] = source.x.array
     target.x.scatter_forward()
@@ -793,11 +1265,50 @@ def _relative(change: float, norm: float) -> float:
 def _require_converged(problem, name: str) -> None:
     reason = int(problem.solver.getConvergedReason())
     if reason < 0:
-        raise RuntimeError(f"{name}线性求解失败，PETSc 收敛码 {reason}。")
+        raise RuntimeError(f"{name} linear solve failed with PETSc convergence code {reason}.")
 
 
 def _direct_options() -> dict[str, Any]:
     return {"ksp_type": "preonly", "pc_type": "lu", "ksp_error_if_not_converged": True}
+
+
+def _block_norms_from_vector(vector, comm) -> tuple[float, float]:
+    """Compute the Euclidean norms of the displacement block and the pressure block from the blocked residual vector."""
+    from mpi4py import MPI
+
+    owned, _ghost = vector.getAttr("_blocks")
+    residual = vector.array
+    ru_local = float(np.dot(residual[owned[0]:owned[1]], residual[owned[0]:owned[1]]))
+    rp_local = float(np.dot(residual[owned[1]:owned[2]], residual[owned[1]:owned[2]]))
+    ru = math.sqrt(max(float(comm.allreduce(ru_local, op=MPI.SUM)), 0.0))
+    rp = math.sqrt(max(float(comm.allreduce(rp_local, op=MPI.SUM)), 0.0))
+    return ru, rp
+
+
+def _newton_block_residuals(problem, comm) -> tuple[float, float]:
+    """Reassemble the residual from the current displacement and pressure, then take the norm of each block."""
+    from dolfinx.fem.petsc import assign
+
+    assign(problem.u, problem.x)
+    problem.solver.computeFunction(problem.x, problem.b)
+    return _block_norms_from_vector(problem.b, comm)
+
+
+def _newton_options(maxstep: float | None = None) -> dict[str, Any]:
+    """The Jacobian still uses a direct solver. If it does not converge, the reason is recorded and the task is not judged as failed immediately."""
+    options = {
+        "snes_type": "newtonls",
+        "snes_linesearch_type": "bt",
+        "snes_max_it": 50,
+        "snes_error_if_not_converged": False,
+        "ksp_type": "preonly",
+        "pc_type": "lu",
+        "ksp_error_if_not_converged": True,
+    }
+    if maxstep is not None:
+        # Displacement is in meters and pressure is in pascals, so the default step-length cap of 1e8 would truncate a full Newton step.
+        options["snes_linesearch_maxstep"] = maxstep
+    return options
 
 
 def _write_csv(path: Path, columns: list[str], rows: list[dict[str, Any]]) -> None:

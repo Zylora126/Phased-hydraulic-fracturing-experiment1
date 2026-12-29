@@ -1,7 +1,7 @@
-"""配置读取、校验与命令行覆盖。
+"""Configuration loading, validation, and command-line overrides.
 
-求解器只读 JSON。算例文件覆盖 configs/base.json，命令行覆盖最后生效。
-材料参数不随 weight 或 coupling 改变：这两项只决定稳定权重和 (u, p) 的解法。
+The solver reads JSON only. A case file overrides configs/base.json, and the command line overrides last.
+Material parameters do not change with weight or coupling: those two items only choose the stabilization weight and the (u, p) solve.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ COUPLINGS = {"one_pass", "fixed_stress", "monolithic"}
 LK_VALUES = (1e-1, 1e-2, 1e-3, 1e-4)
 LKAPPA_VALUES = (1e-1, 1e-2, 1e-3, 1e-4)
 LMATCH_B = (0, 1)
-# Lkappa 和 Lstar 只改压力方程的稳定项，动量方程与 L0、Lloc 相同。
+# Lkappa and Lstar change only the stabilization term of the pressure equation. The momentum equation is the same as L0 and Lloc.
 SOLVER_ONLY_WEIGHTS = {"L0", "Lloc", "Lkappa", "Lstar"}
 
 
@@ -39,7 +39,7 @@ def _read_json(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as handle:
         data = json.load(handle)
     if not isinstance(data, dict):
-        raise ValueError(f"配置根节点必须是对象: {path}")
+        raise ValueError(f"The configuration root must be an object: {path}")
     return data
 
 
@@ -48,43 +48,43 @@ def _matches(value: float, choices: tuple[float, ...]) -> bool:
 
 
 def validate_config(cfg: dict[str, Any]) -> None:
-    """尽早拒绝和论文对照轴不一致的输入。"""
+    """Reject inputs that do not match the comparison axes of the paper as early as possible."""
     case = cfg.get("case")
     if case not in CASES:
-        raise ValueError(f"不支持的 case={case!r}，应为 {sorted(CASES)}")
+        raise ValueError(f"Unsupported case={case!r}; expected one of {sorted(CASES)}")
     weight = cfg["weight"]
     name = weight["name"]
     if name not in WEIGHTS:
-        raise ValueError(f"不支持的 weight.name={name!r}")
+        raise ValueError(f"Unsupported weight.name={name!r}")
     if name == "Lk":
         if weight.get("k") is None or not _matches(weight["k"], LK_VALUES):
-            raise ValueError(f"Lk 的 k 必须是 {list(LK_VALUES)}")
+            raise ValueError(f"Lk k must be one of {list(LK_VALUES)}")
     if name == "Lmatch":
         b = weight.get("b")
         if b is None or int(b) not in LMATCH_B:
-            raise ValueError("Lmatch 的 b 必须是 0 或 1")
+            raise ValueError("Lmatch b must be 0 or 1")
     if name == "Lkappa":
         if weight.get("kappa") is None or not _matches(weight["kappa"], LKAPPA_VALUES):
-            raise ValueError(f"Lkappa 的 kappa 必须是 {list(LKAPPA_VALUES)}")
+            raise ValueError(f"Lkappa kappa must be one of {list(LKAPPA_VALUES)}")
     if name == "Lstar" and weight.get("kappa") is not None:
-        raise ValueError("Lstar 的下限由几何和模量算出，不接受 kappa")
+        raise ValueError("The Lstar floor is computed from the geometry and the moduli; kappa is not accepted")
     if name in {"Lkappa", "Lstar"} and case in {"v1", "v2"}:
-        raise ValueError("Lkappa 和 Lstar 只用于有裂缝的 V3–V5")
+        raise ValueError("Lkappa and Lstar are used only for the cracked cases V3-V5")
     coupling = cfg.get("coupling")
     if coupling == "fixed_strain":
-        raise ValueError("不实现 fixed-strain；coupling 只能是 one_pass、fixed_stress、monolithic")
+        raise ValueError("fixed-strain is not implemented; coupling must be one_pass, fixed_stress, or monolithic")
     if coupling not in COUPLINGS:
-        raise ValueError(f"不支持的 coupling={coupling!r}")
+        raise ValueError(f"Unsupported coupling={coupling!r}")
     if cfg["discretization"]["family"] != "P1":
-        raise ValueError("第一版三个场都用 P1")
+        raise ValueError("The first version uses P1 for all three fields")
     if cfg["discretization"]["phase_field"]["intact"] != 1:
-        raise ValueError("相场约定 v=1 为完好")
+        raise ValueError("The phase-field convention is v=1 intact")
     material = cfg["material"]
     for key in ("E", "nu", "alpha_m"):
         if key not in material:
-            raise ValueError(f"material.{key} 缺失")
+            raise ValueError(f"material.{key} is missing")
     if material.get("K_dr") != "lambda+mu":
-        raise ValueError("平面应变的 K_dr 固定为 lambda+mu，不与三维体积模量混用")
+        raise ValueError("Plane-strain K_dr is fixed at lambda+mu and is not mixed with the three-dimensional bulk modulus")
 
 
 def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None = None) -> dict[str, Any]:

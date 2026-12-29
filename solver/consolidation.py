@@ -1,7 +1,7 @@
-"""V1：无裂缝一维固结上的三种 (u, p) 解法。
+"""V1: three (u, p) solves on crack-free one-dimensional consolidation.
 
-相场冻在 v=1，不求解相场。固定应力的权重是 L0=α_m²/(λ+μ)。
-解析解使用侧限模量 λ+2μ，收敛后的压力不依赖 L0；L0 只出现在迭代格式里。
+The phase field is frozen at v=1 and is not solved. The fixed-stress weight is L0=alpha_m^2/(lambda+mu).
+The analytical solution uses the constrained modulus lambda+2 mu. The converged pressure does not depend on L0; L0 appears only in the iteration.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ LINE_COLUMNS = [
 
 
 def solve_v1(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
-    """跑完一个耦合，写出 steps.csv 和中线采样，返回末步误差。"""
+    """Run one coupling, write steps.csv and the centerline samples, and return the last-step errors."""
     from mpi4py import MPI
 
     comm = MPI.COMM_WORLD
@@ -43,7 +43,7 @@ def solve_v1(cfg: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     elif cfg["coupling"] == "fixed_stress":
         rows, line = _run_split(cfg, data, output_dir, stabilized=True)
     else:
-        raise ValueError(f"V1 不支持 coupling={cfg['coupling']!r}")
+        raise ValueError(f"V1 does not support coupling={cfg['coupling']!r}")
 
     if comm.rank == 0:
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -79,11 +79,11 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
     length, height = geometry.get("length"), geometry.get("height")
     traction = geometry.get("traction")
     if length is None or height is None or traction is None:
-        raise ValueError("V1 需要 geometry.length、height 和 traction。")
+        raise ValueError("V1 needs geometry.length, height, and traction.")
     dt, t_end = float(time_cfg["dt"]), float(time_cfg["t_end"])
     n_steps = int(round(t_end / dt))
     if n_steps < 1 or abs(n_steps * dt - t_end) > 1e-8 * max(dt, 1.0):
-        raise ValueError("t_end 必须是 dt 的正整数倍。")
+        raise ValueError("t_end must be a positive integer multiple of dt.")
     moduli = drained_moduli(float(material["E"]), float(material["nu"]))
     alpha = float(material["alpha_m"])
     coef = consolidation_coefficients(
@@ -98,7 +98,7 @@ def _problem_data(cfg: dict[str, Any]) -> dict[str, Any]:
         traction=float(traction),
     )
     if cfg["weight"]["name"] != "L0":
-        raise ValueError("V1 的权重固定为 L0。")
+        raise ValueError("The V1 weight is fixed at L0.")
     return {
         "moduli": moduli,
         "coef": coef,
@@ -151,7 +151,7 @@ def _run_monolithic(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path)
     rows, line = [], []
     for step in range(1, data["n_steps"] + 1):
         problem.solve()
-        _require_converged(problem, "全耦合")
+        _require_converged(problem, "monolithic")
         row, samples = _record(msh, u, p, step, 1, data)
         rows.append(row)
         line.extend(samples)
@@ -183,7 +183,7 @@ def _run_split(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path, stab
     dt = data["dt"]
     alpha, modulus = data["alpha"], data["storage_modulus"]
     weight = fem.Constant(msh, float(data["L0"] if stabilized else 0.0))
-    # 稳定项用本迭代增量，体积应变用上一次位移，时间差用上一时间步。
+    # The stabilization term uses the increment of this iteration, the volumetric strain uses the previous displacement, and the time difference uses the previous time step.
     mass = (
         test_p * trial_p / (modulus * dt)
         + test_p * weight * trial_p / dt
@@ -212,9 +212,9 @@ def _run_split(cfg: dict[str, Any], data: dict[str, Any], output_dir: Path, stab
             _copy(u_lag, u_n)
             _copy(p_lag, p_n)
             flow.solve()
-            _require_converged(flow, "单遍压力")
+            _require_converged(flow, "one-pass pressure")
             mechanics.solve()
-            _require_converged(mechanics, "单遍位移")
+            _require_converged(mechanics, "one-pass displacement")
             n_iter = 1
         else:
             n_iter = _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data)
@@ -242,9 +242,9 @@ def _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data: dict[str, Any]) -> 
         _copy(u_lag, u)
         _copy(p_lag, p)
         flow.solve()
-        _require_converged(flow, "固定应力压力")
+        _require_converged(flow, "fixed-stress pressure")
         mechanics.solve()
-        _require_converged(mechanics, "固定应力位移")
+        _require_converged(mechanics, "fixed-stress displacement")
         pressure_change = _l2(comm, (p - p_lag) ** 2 * ufl.dx)
         displacement_change = _l2(comm, ufl.inner(u - u_lag, u - u_lag) * ufl.dx)
         pressure_norm = _l2(comm, p ** 2 * ufl.dx)
@@ -254,9 +254,9 @@ def _fixed_stress(flow, mechanics, u, p, u_lag, p_lag, data: dict[str, Any]) -> 
         if last_pressure < data["rel_tol"] and last_displacement < data["rel_tol"]:
             return iteration
     raise RuntimeError(
-        "固定应力在 "
-        f"{data['max_iter']} 次内没有达到相对容差 {data['rel_tol']:g}："
-        f"压力 {last_pressure:.3e}，位移 {last_displacement:.3e}。"
+        "Fixed stress did not reach the relative tolerance "
+        f"{data['rel_tol']:g} within {data['max_iter']} iterations: "
+        f"pressure {last_pressure:.3e}, displacement {last_displacement:.3e}."
     )
 
 
@@ -292,7 +292,7 @@ def _spaces_and_bcs(msh, data: dict[str, Any]):
 
 
 def _elastic_form(trial, test, data: dict[str, Any]):
-    """平面应变各向同性刚度。ν=0 时 λ=0，侧限响应由 2μ=E 给出。"""
+    """Isotropic plane-strain stiffness. When nu=0, lambda=0, and the constrained response is given by 2 mu=E."""
     import ufl
 
     lam, mu = data["moduli"]["lambda"], data["moduli"]["mu"]
@@ -337,14 +337,14 @@ def _centerline(u, p, time: float, coef: dict[str, float], height: float):
     x_p, p_values = _nodal_line(p.function_space, p.x.array, height / 2.0)
     x_u, u_values = _nodal_line(ux.function_space, ux.x.array, height / 2.0)
     if len(x_p) != len(x_u) or not np.allclose(x_p, x_u):
-        raise RuntimeError("位移和压力的中线节点没有对齐。")
+        raise RuntimeError("The centerline nodes of displacement and pressure are not aligned.")
     gathered = u.function_space.mesh.comm.gather(
         np.column_stack((x_p, p_values, u_values)), root=0)
     if u.function_space.mesh.comm.rank != 0:
         return []
     samples = np.vstack([part for part in gathered if len(part)])
     samples = samples[np.argsort(samples[:, 0])]
-    # 子空间在边界上各有一个节点，并行时角点可能重复。
+    # Each subspace has a node on the boundary, and corner nodes may be duplicated in parallel.
     _, unique = np.unique(np.round(samples[:, 0], decimals=10), return_index=True)
     samples = samples[np.sort(unique)]
     rows = []
@@ -407,7 +407,7 @@ def _relative(change: float, norm: float) -> float:
 def _require_converged(problem, name: str) -> None:
     reason = int(problem.solver.getConvergedReason())
     if reason < 0:
-        raise RuntimeError(f"{name}线性求解失败，PETSc 收敛码 {reason}。")
+        raise RuntimeError(f"{name} linear solve failed, PETSc convergence reason {reason}.")
 
 
 def _direct_options() -> dict[str, Any]:

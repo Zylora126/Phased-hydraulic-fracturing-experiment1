@@ -1,4 +1,4 @@
-"""无需 FEniCSx 的配置与汇总测试。"""
+"""Configuration and summary tests that do not need FEniCSx."""
 from __future__ import annotations
 
 import csv
