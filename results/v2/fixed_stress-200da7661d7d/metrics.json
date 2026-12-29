@@ -1,0 +1,20 @@
+{
+  "n_iter": 11,
+  "pressure_l2": 0.011932197462872988,
+  "displacement_l2": 0.0014164440018679025,
+  "aperture_u_plus_l2": "",
+  "aperture_opening_l2": "",
+  "max_n_iter": 16,
+  "mean_n_iter": 11.15,
+  "max_pressure_l2": 0.04245359957347896,
+  "L0": 6.666666666666667e-09,
+  "p_plus": 956937.7990430623,
+  "nu_u": 0.4784688995215311,
+  "skempton_B": 0.970873786407767,
+  "diffusivity": 0.5504587155963303,
+  "cryer_ratio": 1.1370707868069225,
+  "center_pressure": 282910.1264024841,
+  "center_pressure_exact": 279558.84393433464,
+  "reaction_rel": 0.0010689744117854862,
+  "max_reaction_rel": 0.00595892933422653
+}

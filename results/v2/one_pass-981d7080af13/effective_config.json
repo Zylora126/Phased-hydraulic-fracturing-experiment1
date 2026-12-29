@@ -1,0 +1,61 @@
+{
+  "case": "v2",
+  "dolfinx": "0.10",
+  "discretization": {
+    "family": "P1",
+    "fields": [
+      "u",
+      "v",
+      "p"
+    ],
+    "time": "backward_euler",
+    "phase_field": {
+      "intact": 1,
+      "broken": 0,
+      "irreversibility": "history"
+    }
+  },
+  "weight": {
+    "name": "L0",
+    "k": null,
+    "b": null
+  },
+  "coupling": "one_pass",
+  "material": {
+    "E": 300000000.0,
+    "nu": 0.0,
+    "porosity": 0.3,
+    "fluid_compressibility": 1e-09,
+    "permeability": 2e-12,
+    "viscosity": 0.001,
+    "alpha_m": 1.0,
+    "K_dr": "lambda+mu",
+    "plane_strain": true
+  },
+  "solver": {
+    "rel_tol": 1e-06,
+    "max_iter": 300
+  },
+  "geometry": {
+    "source": "Mandel 四分之一试样 [0, a] x [0, b]。材料用 ARMA 表 1（base.json）。You 2023 和 ARMA 2025 没有给 Mandel 的尺寸，这里取 a = b = 1 m，半板上的压力 F = 2 MPa·m，使平均压应力为 2 MPa。级数是 Cheng and Detournay 1988，刚性压板沉降直接用解析解作为 Dirichlet 条件。",
+    "length": 1.0,
+    "height": 1.0,
+    "force": 2000000.0
+  },
+  "runtime": {
+    "launcher": [
+      "python3"
+    ],
+    "omp_threads": 1,
+    "timeout_s": 86400
+  },
+  "time": {
+    "dt": 0.02,
+    "t_end": 2.0,
+    "note": "这组模量下 a^2/c 约 1.82 s。dt = 0.02 s 用来分辨早期的 Mandel–Cryer 压力上升，算到 2 s。"
+  },
+  "mesh": {
+    "nx": 32,
+    "ny": 16
+  }
+}
