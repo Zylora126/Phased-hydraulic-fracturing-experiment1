@@ -1,0 +1,18 @@
+{
+  "n_iter": 17,
+  "pressure_l2": "",
+  "displacement_l2": "",
+  "aperture_u_plus_l2": "",
+  "aperture_opening_l2": "",
+  "max_n_iter": 37,
+  "mean_n_iter": 17.01,
+  "capped_steps": 0,
+  "point_pressure": 899778.3569697833,
+  "min_phase": 0.0,
+  "L0": 6.666666666666667e-09,
+  "kappa": 0.1,
+  "L_crack": 6.666666666666667e-08,
+  "weight_ratio": 10.0,
+  "scenario": "consolidation",
+  "storage_modulus": 3333333333.3333335
+}
