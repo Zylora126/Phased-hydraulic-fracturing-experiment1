@@ -1,0 +1,98 @@
+{
+  "case": "v5",
+  "dolfinx": "0.10",
+  "discretization": {
+    "family": "P1",
+    "fields": [
+      "u",
+      "v",
+      "p"
+    ],
+    "time": "backward_euler",
+    "phase_field": {
+      "intact": 1,
+      "broken": 0,
+      "irreversibility": "history"
+    }
+  },
+  "weight": {
+    "name": "Lkappa",
+    "k": null,
+    "b": null,
+    "kappa": 0.01
+  },
+  "coupling": "fixed_stress",
+  "material": {
+    "E": 17000000000.0,
+    "nu": 0.2,
+    "porosity": 0.3,
+    "fluid_compressibility": 1e-09,
+    "permeability": 1e-18,
+    "viscosity": 1e-08,
+    "alpha_m": 1.0,
+    "K_dr": "lambda+mu",
+    "plane_strain": true,
+    "source": "E、ν、K_m 和黏度与 V4b 相同，便于对照开度。α_m=1、φ_m=0.3、c_f=1e-9 Pa^{-1} 取正文 Table 1。不把 Table 1 的 E=3e8、K_m=2e-12 换进来。储存模量 M=1/(φ_m c_f)，不引入颗粒模量。"
+  },
+  "solver": {
+    "rel_tol": 1e-06,
+    "max_iter": 300,
+    "log_every": 10
+  },
+  "geometry": {
+    "source": "有储存注水静止缝：几何、注入和网格与 V4b 相同。半模型 45 m×120 m，初始缝长 2 m，缝口注入 Q/2。G_c 取很大，缝不扩展。",
+    "length": 45.0,
+    "height": 120.0,
+    "initial_length": 2.0,
+    "injection_rate": 0.002
+  },
+  "runtime": {
+    "launcher": [
+      "python3"
+    ],
+    "omp_threads": 1,
+    "timeout_s": 86400
+  },
+  "scenario": "sneddon_injection",
+  "crack": {
+    "ell": 0.4,
+    "n": 2,
+    "xi": 10,
+    "Gc": 1000000000000.0,
+    "v_core": 0.0,
+    "g_floor": 1e-16,
+    "core_band": true,
+    "mechanics_floor": 0.003,
+    "permeability_normal": "ey",
+    "initial_aperture": 0.0001,
+    "alpha_closure": false,
+    "source": "几何、网格、w0 和闭合开关与 V4b 相同。α_m=1 时 α(v, tr ε) 恒为 1。w0=1e-4 m 只进渗透率。渗透率法向固定为水平缝的 e_y：主应变法向在过渡带会翻转，第 1 步迭代停不下来。mechanics_floor=3e-3 只垫力学刚度。1e-4 时固定应力没有可用权重；1e-2 把缝核加得太硬，开度出现锯齿。3e-3 是这组有储存扫描的折中，无储存 V4b 仍用 1e-4。"
+  },
+  "mesh": {
+    "nx": 56,
+    "ny": 150,
+    "band": {
+      "x": [
+        0.0,
+        16.0
+      ],
+      "y": [
+        58.0,
+        62.0
+      ],
+      "levels": 3
+    },
+    "source": "与 V4b 同一套带状网格。带内 h=0.1 m。"
+  },
+  "time": {
+    "first_dt": 0.01,
+    "first_steps": 10,
+    "dt": 0.1,
+    "t_end": 0.5,
+    "source": "与 V4b 相同，共 14 步，停在破裂前。有储存后注入体积不再等于缝体积，体积平衡压力只作记录。"
+  },
+  "phase": {
+    "max_outer": 2,
+    "source": "缝不扩展，相场只需确认不动。"
+  }
+}

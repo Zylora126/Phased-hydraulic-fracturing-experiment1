@@ -1,0 +1,74 @@
+[V4b] scenario=sneddon_injection coupling=fixed_stress 半模型 45 m × 120 m，31438 个单元，h=0.1，初始缝 2 m，a_eff=2.279，ℓ/h=4，M=3.237e-26，破裂约在 t=4.86e+04 s，共 14 步，算到 t=0.5 s，迭代上限 300，储存模量=3.333e+09，法向=ey，垫底=0.003，κ=0.01
+[V4b] 固定应力 iter=10 rel_p=2.437e-02 rel_u=1.908e-02 ||p||=7.642e+03
+[V4b] 固定应力 iter=20 rel_p=2.157e-03 rel_u=1.376e-03 ||p||=8.194e+03
+[V4b] 固定应力 iter=30 rel_p=2.574e-04 rel_u=1.397e-04 ||p||=8.245e+03
+[V4b] 固定应力 iter=40 rel_p=3.265e-05 rel_u=1.657e-05 ||p||=8.250e+03
+[V4b] 固定应力 iter=50 rel_p=4.197e-06 rel_u=2.082e-06 ||p||=8.251e+03
+[V4b] step=1 t=0.01 n_iter=58 total=58 outer=1 capped=0 10.4s p=9.662e+03 (Sneddon 1.085e+04) w=4.405e-06 L=2.783e+00 形状误差=8.365e-02 体积平衡误差=1.772e-01
+[V4b] 固定应力 iter=10 rel_p=1.159e-02 rel_u=9.167e-03 ||p||=1.586e+04
+[V4b] 固定应力 iter=20 rel_p=1.069e-03 rel_u=6.841e-04 ||p||=1.641e+04
+[V4b] 固定应力 iter=30 rel_p=1.281e-04 rel_u=6.982e-05 ||p||=1.646e+04
+[V4b] 固定应力 iter=40 rel_p=1.626e-05 rel_u=8.294e-06 ||p||=1.647e+04
+[V4b] 固定应力 iter=50 rel_p=2.089e-06 rel_u=1.043e-06 ||p||=1.647e+04
+[V4b] step=2 t=0.02 n_iter=54 total=54 outer=1 capped=0 9.5s p=1.902e+04 (Sneddon 2.170e+04) w=8.680e-06 L=2.783e+00 形状误差=8.256e-02 体积平衡误差=1.890e-01
+[V4b] 固定应力 iter=10 rel_p=7.567e-03 rel_u=6.020e-03 ||p||=2.406e+04
+[V4b] 固定应力 iter=20 rel_p=7.097e-04 rel_u=4.554e-04 ||p||=2.461e+04
+[V4b] 固定应力 iter=30 rel_p=8.526e-05 rel_u=4.665e-05 ||p||=2.466e+04
+[V4b] 固定应力 iter=40 rel_p=1.082e-05 rel_u=5.548e-06 ||p||=2.466e+04
+[V4b] 固定应力 iter=50 rel_p=1.390e-06 rel_u=6.980e-07 ||p||=2.466e+04
+[V4b] step=3 t=0.03 n_iter=52 total=52 outer=1 capped=0 9.3s p=2.811e+04 (Sneddon 3.255e+04) w=1.284e-05 L=2.783e+00 形状误差=8.185e-02 体积平衡误差=2.000e-01
+[V4b] 固定应力 iter=10 rel_p=5.596e-03 rel_u=4.473e-03 ||p||=3.224e+04
+[V4b] 固定应力 iter=20 rel_p=5.302e-04 rel_u=3.413e-04 ||p||=3.279e+04
+[V4b] 固定应力 iter=30 rel_p=6.380e-05 rel_u=3.505e-05 ||p||=3.284e+04
+[V4b] 固定应力 iter=40 rel_p=8.098e-06 rel_u=4.173e-06 ||p||=3.284e+04
+[V4b] 固定应力 iter=50 rel_p=1.040e-06 rel_u=5.250e-07 ||p||=3.284e+04
+[V4b] step=4 t=0.04 n_iter=51 total=51 outer=1 capped=0 9.0s p=3.697e+04 (Sneddon 4.340e+04) w=1.690e-05 L=2.783e+00 形状误差=8.140e-02 体积平衡误差=2.102e-01
+[V4b] 固定应力 iter=10 rel_p=4.426e-03 rel_u=3.553e-03 ||p||=4.041e+04
+[V4b] 固定应力 iter=20 rel_p=4.223e-04 rel_u=2.727e-04 ||p||=4.095e+04
+[V4b] 固定应力 iter=30 rel_p=5.087e-05 rel_u=2.807e-05 ||p||=4.100e+04
+[V4b] 固定应力 iter=40 rel_p=6.458e-06 rel_u=3.344e-06 ||p||=4.101e+04
+[V4b] 固定应力 iter=50 rel_p=8.294e-07 rel_u=4.205e-07 ||p||=4.101e+04
+[V4b] step=5 t=0.05 n_iter=50 total=50 outer=1 capped=0 9.2s p=4.564e+04 (Sneddon 5.425e+04) w=2.086e-05 L=2.783e+00 形状误差=8.116e-02 体积平衡误差=2.199e-01
+[V4b] 固定应力 iter=10 rel_p=3.651e-03 rel_u=2.943e-03 ||p||=4.857e+04
+[V4b] 固定应力 iter=20 rel_p=3.502e-04 rel_u=2.270e-04 ||p||=4.910e+04
+[V4b] 固定应力 iter=30 rel_p=4.222e-05 rel_u=2.340e-05 ||p||=4.915e+04
+[V4b] 固定应力 iter=40 rel_p=5.359e-06 rel_u=2.789e-06 ||p||=4.916e+04
+[V4b] step=6 t=0.06 n_iter=49 total=49 outer=1 capped=0 8.6s p=5.412e+04 (Sneddon 6.510e+04) w=2.473e-05 L=2.783e+00 形状误差=8.108e-02 体积平衡误差=2.290e-01
+[V4b] 固定应力 iter=10 rel_p=3.100e-03 rel_u=2.510e-03 ||p||=5.672e+04
+[V4b] 固定应力 iter=20 rel_p=2.986e-04 rel_u=1.942e-04 ||p||=5.725e+04
+[V4b] 固定应力 iter=30 rel_p=3.602e-05 rel_u=2.005e-05 ||p||=5.730e+04
+[V4b] 固定应力 iter=40 rel_p=4.572e-06 rel_u=2.392e-06 ||p||=5.730e+04
+[V4b] step=7 t=0.07 n_iter=48 total=48 outer=1 capped=0 8.6s p=6.243e+04 (Sneddon 7.595e+04) w=2.852e-05 L=2.783e+00 形状误差=8.113e-02 体积平衡误差=2.377e-01
+[V4b] 固定应力 iter=10 rel_p=2.688e-03 rel_u=2.185e-03 ||p||=6.485e+04
+[V4b] 固定应力 iter=20 rel_p=2.598e-04 rel_u=1.696e-04 ||p||=6.538e+04
+[V4b] 固定应力 iter=30 rel_p=3.136e-05 rel_u=1.753e-05 ||p||=6.542e+04
+[V4b] 固定应力 iter=40 rel_p=3.980e-06 rel_u=2.091e-06 ||p||=6.543e+04
+[V4b] step=8 t=0.08 n_iter=47 total=47 outer=1 capped=0 8.3s p=7.059e+04 (Sneddon 8.680e+04) w=3.224e-05 L=2.783e+00 形状误差=8.128e-02 体积平衡误差=2.460e-01
+[V4b] 固定应力 iter=10 rel_p=2.369e-03 rel_u=1.933e-03 ||p||=7.297e+04
+[V4b] 固定应力 iter=20 rel_p=2.296e-04 rel_u=1.504e-04 ||p||=7.349e+04
+[V4b] 固定应力 iter=30 rel_p=2.772e-05 rel_u=1.557e-05 ||p||=7.354e+04
+[V4b] 固定应力 iter=40 rel_p=3.519e-06 rel_u=1.857e-06 ||p||=7.355e+04
+[V4b] step=9 t=0.09 n_iter=47 total=47 outer=1 capped=0 8.4s p=7.861e+04 (Sneddon 9.765e+04) w=3.589e-05 L=2.783e+00 形状误差=8.152e-02 体积平衡误差=2.539e-01
+[V4b] 固定应力 iter=10 rel_p=2.114e-03 rel_u=1.732e-03 ||p||=8.108e+04
+[V4b] 固定应力 iter=20 rel_p=2.054e-04 rel_u=1.350e-04 ||p||=8.160e+04
+[V4b] 固定应力 iter=30 rel_p=2.481e-05 rel_u=1.399e-05 ||p||=8.165e+04
+[V4b] 固定应力 iter=40 rel_p=3.148e-06 rel_u=1.670e-06 ||p||=8.165e+04
+[V4b] step=10 t=0.1 n_iter=46 total=46 outer=1 capped=0 8.5s p=8.650e+04 (Sneddon 1.085e+05) w=3.947e-05 L=2.783e+00 形状误差=8.183e-02 体积平衡误差=2.614e-01
+[V4b] 固定应力 iter=10 rel_p=9.357e-03 rel_u=8.100e-03 ||p||=1.568e+05
+[V4b] 固定应力 iter=20 rel_p=4.775e-04 rel_u=4.146e-04 ||p||=1.608e+05
+[V4b] 固定应力 iter=30 rel_p=2.496e-05 rel_u=2.168e-05 ||p||=1.610e+05
+[V4b] 固定应力 iter=40 rel_p=1.304e-06 rel_u=1.125e-06 ||p||=1.610e+05
+[V4b] step=11 t=0.2 n_iter=41 total=41 outer=1 capped=0 8.1s p=1.567e+05 (Sneddon 2.170e+05) w=7.082e-05 L=2.783e+00 形状误差=8.880e-02 体积平衡误差=3.372e-01
+[V4b] 固定应力 iter=10 rel_p=5.818e-03 rel_u=5.218e-03 ||p||=2.353e+05
+[V4b] 固定应力 iter=20 rel_p=2.991e-04 rel_u=2.687e-04 ||p||=2.390e+05
+[V4b] 固定应力 iter=30 rel_p=1.561e-05 rel_u=1.402e-05 ||p||=2.392e+05
+[V4b] 固定应力 iter=40 rel_p=8.178e-07 rel_u=7.380e-07 ||p||=2.392e+05
+[V4b] step=12 t=0.3 n_iter=40 total=40 outer=1 capped=0 7.3s p=2.205e+05 (Sneddon 3.255e+05) w=9.892e-05 L=2.783e+00 形状误差=9.492e-02 体积平衡误差=3.829e-01
+[V4b] 固定应力 iter=10 rel_p=4.116e-03 rel_u=3.797e-03 ||p||=3.125e+05
+[V4b] 固定应力 iter=20 rel_p=2.122e-04 rel_u=1.959e-04 ||p||=3.160e+05
+[V4b] 固定应力 iter=30 rel_p=1.106e-05 rel_u=1.021e-05 ||p||=3.162e+05
+[V4b] step=13 t=0.4 n_iter=39 total=39 outer=1 capped=0 7.2s p=2.795e+05 (Sneddon 4.340e+05) w=1.245e-04 L=2.783e+00 形状误差=1.005e-01 体积平衡误差=4.175e-01
+[V4b] 固定应力 iter=10 rel_p=3.129e-03 rel_u=2.956e-03 ||p||=3.884e+05
+[V4b] 固定应力 iter=20 rel_p=1.615e-04 rel_u=1.526e-04 ||p||=3.917e+05
+[V4b] 固定应力 iter=30 rel_p=8.402e-06 rel_u=7.933e-06 ||p||=3.919e+05
+[V4b] step=14 t=0.5 n_iter=38 total=38 outer=1 capped=0 7.1s p=3.345e+05 (Sneddon 5.425e+05) w=1.481e-04 L=2.783e+00 形状误差=1.056e-01 体积平衡误差=4.457e-01
