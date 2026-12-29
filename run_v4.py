@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""V4 Sneddon 缝宽：八个权重，ℓ/h 取 4、2、1，网格先 h=0.1 m 再加密到 0.05 m。
+"""V4 Sneddon aperture: eight weights, ell/h = 4, 2, and 1, mesh h=0.1 m and then refined to 0.05 m.
 
-压力是给定场，每个任务只解一次力学。单侧位移对 u+，开度对 2u+。
+The pressure is a prescribed field, and each task solves the mechanics once. The one-sided displacement is compared with u+, and the opening with 2u+.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from utils import Task, common_arguments, paper_weights, run_tasks
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "configs" / "v4_sneddon.json"
 
-# 先粗网格。--max-runs 24 会停在加密之前。
+# Coarse mesh first. --max-runs 24 stops before the refinement.
 MESHES = (
     ("h0.1", 0.1),
     ("h0.05", 0.05),

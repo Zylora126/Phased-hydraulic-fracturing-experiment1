@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""把已有 steps.csv 的末步误差填回 results/summary.csv。
+"""Write the last-step errors of existing steps.csv files back into results/summary.csv.
 
-调度状态仍由 run_*.py 写入同一张表。这里只补数值列，不删已有运行记录。
-没有 steps.csv 时只保证表头存在。
+The schedule status is still written to the same table by run_*.py. This script only fills numerical columns and does not delete existing run records.
+If steps.csv is missing, it only ensures that the header exists.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def summarize_steps(path: Path) -> dict[str, str]:
         rows = list(csv.DictReader(handle))
     missing = [name for name in STEPS_COLUMNS if rows and name not in rows[0]]
     if missing:
-        raise ValueError(f"{path} 缺少列 {missing}")
+        raise ValueError(f"{path} is missing columns {missing}")
     last = rows[-1] if rows else {}
     return {
         "n_iter": last.get("n_iter", ""),

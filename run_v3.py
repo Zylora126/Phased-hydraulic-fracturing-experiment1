@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""V3 预制缝：固结和注水各跑八个权重。耦合保持迭代的固定应力。
+"""V3 prefabricated crack: consolidation and injection, eight weights each. The coupling stays iterated fixed stress.
 
-加 --kappa 时只跑求解轴的 κ 扫描：Lkappa 四档和 Lstar，两个场景共 10 个任务。
-动量方程与 L0、Lloc 相同，只改压力方程的稳定下限。
+With --kappa, only the solver-axis kappa scan is run: the four Lkappa floors and Lstar, 10 tasks over the two scenarios.
+The momentum equation is the same as L0 and Lloc. Only the stabilization floor of the pressure equation changes.
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def build_tasks(weights: list[tuple[str, dict]] | None = None) -> list[Task]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     common_arguments(parser)
-    parser.add_argument("--kappa", action="store_true", help="只跑 Lkappa 四档和 Lstar")
+    parser.add_argument("--kappa", action="store_true", help="Run only the four Lkappa floors and Lstar")
     args = parser.parse_args()
     rows = run_tasks(
         build_tasks(kappa_weights() if args.kappa else None), force=args.force, dry_run=args.dry_run,

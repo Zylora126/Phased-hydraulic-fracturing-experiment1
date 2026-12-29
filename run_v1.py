@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1 无裂缝固结：三种 (u, p) 解法，权重固定为 L0。"""
+"""V1 crack-free consolidation: three (u, p) solves, with the weight fixed at L0."""
 from __future__ import annotations
 
 import argparse

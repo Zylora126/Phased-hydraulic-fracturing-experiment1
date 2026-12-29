@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V2 Mandel：三种 (u, p) 解法，权重固定为 L0。"""
+"""V2 Mandel: three (u, p) solves, with the weight fixed at L0."""
 from __future__ import annotations
 
 import argparse

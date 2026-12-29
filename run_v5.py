@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""V5 韧性主导 KGD。权重列表由 V4b 的结果决定，默认只做筛选。
+"""V5 toughness-dominated KGD. The weight list is decided by the V4b results. The default is the screen only.
 
-V4b 合格：每一步都在迭代上限内收敛，且开度剖面的形状误差不超过 APERTURE_GATE。
-L0 和 Lloc 也按同一标准判断，不单独保留。
+A V4b weight passes if every step converges within the iteration cap and the opening-shape error of the aperture profile does not exceed APERTURE_GATE.
+L0 and Lloc are judged by the same rule and are not kept separately.
 
-筛选：合格的权重各算到 SCREEN_T_END（破裂前），每 10 次迭代打印一次残差。
-扩展：加 --propagate 时合格的权重算到 PROPAGATION_T_END，越过约 0.8 s 的破裂。
-加 --full 时不覆盖 t_end，按配置里的 10 s 走完 109 步。
-网格是带状加密（约 3.1 万个单元），K_m=1e-18 m²。
+Screen: each passing weight is run to SCREEN_T_END (before breakdown), and the residual is printed every 10 iterations.
+Growth: with --propagate, each passing weight is run to PROPAGATION_T_END, past breakdown at about 0.8 s.
+With --full, t_end is not overridden, and the configuration runs to 10 s in 109 steps.
+The mesh is band-refined (about 31,000 elements), with K_m=1e-18 m^2.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ APERTURE_GATE = 0.1
 
 
 def v4b_passing_weights() -> list[tuple[str, dict]]:
-    """读取 results/v4b 下已完成的任务，按标签顺序返回合格的权重。"""
+    """Read completed tasks under results/v4b and return the passing weights in label order."""
     passed = []
     for row in read_summary():
         if row.get("study") != "v4b" or row.get("status") != "completed":
@@ -48,7 +48,7 @@ def v4b_passing_weights() -> list[tuple[str, dict]]:
 
 
 def build_tasks(weights: list[tuple[str, dict]] | None = None) -> list[Task]:
-    """合格权重各算到破裂前。这是 python3 run_v5.py 的默认任务。"""
+    """Run each passing weight up to breakdown. This is the default task of python3 run_v5.py."""
     weights = v4b_passing_weights() if weights is None else weights
     return [
         _task(
@@ -64,7 +64,7 @@ def build_tasks(weights: list[tuple[str, dict]] | None = None) -> list[Task]:
 
 
 def build_propagation_tasks(weights: list[tuple[str, dict]] | None = None) -> list[Task]:
-    """合格权重越过破裂，算到 PROPAGATION_T_END。"""
+    """Run each passing weight past breakdown, out to PROPAGATION_T_END."""
     weights = v4b_passing_weights() if weights is None else weights
     return [
         _task(
@@ -80,7 +80,7 @@ def build_propagation_tasks(weights: list[tuple[str, dict]] | None = None) -> li
 
 
 def build_full_tasks(weights: list[tuple[str, dict]] | None = None) -> list[Task]:
-    """合格权重按配置里的 10 s 走完。前 10 步 0.01 s，之后 0.1 s，共 109 步。"""
+    """Run each passing weight to the configured 10 s. The first 10 steps use 0.01 s, then 0.1 s, 109 steps in all."""
     weights = v4b_passing_weights() if weights is None else weights
     return [
         _task(f"full-{label}", weight, {"solver": {"log_every": SCREEN_LOG_EVERY}})
@@ -104,12 +104,12 @@ def main() -> int:
     horizon.add_argument(
         "--propagate",
         action="store_true",
-        help=f"V4b 合格的权重算到 t={PROPAGATION_T_END:g} s；默认只算到破裂前",
+        help=f"Run V4b-passing weights to t={PROPAGATION_T_END:g} s; the default stops before breakdown",
     )
     horizon.add_argument(
         "--full",
         action="store_true",
-        help="V4b 合格的权重按配置算到 t=10 s，共 109 步",
+        help="Run V4b-passing weights to the configured t=10 s, 109 steps",
     )
     args = parser.parse_args()
     if args.full:
@@ -119,9 +119,9 @@ def main() -> int:
     else:
         tasks = build_tasks()
     if not tasks:
-        print(f"{RESULTS / 'v4b'} 里没有合格的权重。先运行 python3 run_v4b.py。")
+        print(f"No passing weight in {RESULTS / 'v4b'}. Run python3 run_v4b.py first.")
         return 1
-    print("V4b 合格的权重：", ", ".join(task.label for task in tasks))
+    print("V4b-passing weights:", ", ".join(task.label for task in tasks))
     rows = run_tasks(
         tasks, force=args.force, dry_run=args.dry_run,
         max_runs=args.max_runs, timeout_s=args.timeout)

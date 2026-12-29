@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""V4b 注水版 Sneddon：同一次计算同时给出迭代次数和缝宽误差。
+"""V4b injected Sneddon crack: the same calculation gives both the iteration count and the aperture error.
 
-几何、材料、注入和带状网格都与 V5 相同，G_c 取很大，缝不扩展，算到破裂前。
-求解轴：L0、Lloc、Lkappa 四档、Lstar，动量方程都相同，开度应当一致，只比迭代次数。
-本构轴：Lk 的 k=1e-2 和 1e-3，残余刚度改变开度。
-Lmatch 在 α_m=0 时缝面载荷为 0，V4 已经给出这一结论，这里不再跑。
+The geometry, material, injection, and band mesh match V5. G_c is set large, the crack does not grow, and the run stops before breakdown.
+Solver axis: L0, Lloc, the four Lkappa floors, and Lstar. The momentum equation is the same, the openings should agree, and only the iteration counts are compared.
+Constitutive axis: Lk with k=1e-2 and 1e-3. Residual stiffness changes the opening.
+Lmatch has zero crack-face load when alpha_m=0. V4 already records that result, so it is not run here.
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""单次求解入口。批量脚本通过子进程调用本文件。"""
+"""Single-solve entry point. Batch scripts call this file in a subprocess."""
 from __future__ import annotations
 
 import argparse
@@ -12,9 +12,9 @@ from solver.config import load_config
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="二维相场压裂固定应力权重，单次求解")
-    parser.add_argument("--config", required=True, help="本次运行的有效 JSON 配置")
-    parser.add_argument("--output-dir", required=True, help="本次运行的独立输出目录")
+    parser = argparse.ArgumentParser(description="2D phase-field fracture fixed-stress weights, one solve")
+    parser.add_argument("--config", required=True, help="Effective JSON configuration for this run")
+    parser.add_argument("--output-dir", required=True, help="Independent output directory for this run")
     return parser.parse_args()
 
 

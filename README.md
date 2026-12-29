@@ -1,16 +1,15 @@
-# 二维相场压裂：固定应力权重实验
+# 2D phase-field fracture: fixed-stress weight experiments
 
-本目录按一次求解一个进程来调度。JSON 配置递归覆盖，某个组合失败不中断
-后面的组合。这里不包含自适应网格、自适应步长和夹杂算例。V1 的无裂缝固结、
-V2 的 Mandel、V3 的预制缝、V4 的 Sneddon 缝宽、V4b 的注水 Sneddon 和 V5 的 KGD 扩展已经实现。
+This deposit contains the solver, configurations, tests, manuscript figures, and the result directories used to check the manuscript.
+`RESULTS.md` lists which directories the manuscript uses.
 
-## 环境
+This directory schedules one solve per process. JSON configurations override recursively, and a failed combination does not stop the later combinations. Adaptive meshes, adaptive time steps, and inclusion examples are not included. Crack-free consolidation (V1), Mandel (V2), the prefabricated crack (V3), the Sneddon aperture (V4), the injected Sneddon crack (V4b), and KGD growth (V5) are implemented.
 
-V1 和 V2 需要 FEniCSx 0.10（`dolfinx`）和 PETSc。本机的求解器在
-Ubuntu 里，不在 Windows 的 Python 里。`--dry-run`、配置校验、解析解测试
-和 `postprocess.py` 不导入 `dolfinx`。未知的 `case` 仍会抛出 `NotImplementedError`。
+## Environment
 
-在 Ubuntu 中进入本目录后运行：
+V1 and V2 need FEniCSx 0.10 (`dolfinx`) and PETSc. On this machine the solver is in Ubuntu, not in the Windows Python. The recorded versions are in `VERSIONS.md`. `--dry-run`, configuration checks, analytical tests, and `postprocess.py` do not import `dolfinx`. An unknown `case` still raises `NotImplementedError`.
+
+From this directory in Ubuntu, run:
 
 ```bash
 python3 tests/test_config.py
@@ -22,128 +21,110 @@ python3 tests/test_axes.py
 python3 run_v1.py --dry-run
 python3 run_v2.py --dry-run
 python3 run_v3.py --dry-run
+python3 run_v3_mono.py --dry-run
 ```
 
-V1 是无裂缝固结，三种耦合，权重固定为 `L0`。柱长 15 m、排水端压应力
-2 MPa 来自 You–Yoshioka 2023 预印本第 4.1 节。横向高度 1 m 只用来约束
-侧向位移。时间步与预印本一样取 `dt = 1 s`，算到 400 s。
-改时间步或网格就改 `configs/v1_consolidation.json`。
+V1 is crack-free consolidation, with three couplings and the weight fixed at `L0`. The column length of 15 m and the compressive traction of 2 MPa on the drained end come from Section 4.1 of the You–Yoshioka 2023 preprint. The transverse height of 1 m is used only to constrain the lateral displacement. The time step is `dt = 1 s`, as in the preprint, and the run ends at 400 s. Change the time step or the mesh in `configs/v1_consolidation.json`.
 
-V2 是无裂缝 Mandel 问题，三种耦合，权重仍固定为 `L0`。试样取
-四分之一 `[0, 1] × [0, 1]` m，半板上的压力 `F = 2e6` N/m。刚性压板的
-沉降用解析解作为 `y = b` 的 Dirichlet 条件，侧边 `x = a` 排水且无面力。
-`dt = 0.02` s，算到 2 s。几何和步长在 `configs/v2_mandel.json`。
-每个任务另写 `history.csv`，里面有中心压力和压板反力。反力应接近 `-F`。
+V2 is the crack-free Mandel problem, with three couplings and the weight still fixed at `L0`. The specimen is the quarter `[0, 1] × [0, 1]` m, and the force on the half plate is `F = 2e6` N/m. The settlement of the rigid plate uses the analytical solution as the Dirichlet condition on `y = b`. The side `x = a` is drained and traction-free. `dt = 0.02` s, and the run ends at 2 s. The geometry and the time step are in `configs/v2_mandel.json`. Each task also writes `history.csv`, with the center pressure and the plate reaction. The reaction should be close to `-F`.
 
-V3 是预制缝，只跑迭代的固定应力，八个权重各做固结和注水。
-几何按 ARMA 25-498 图 1 和图 4：宽 30 m、高 15 m，水平缝长 6 m 并位于中心。
-固结底边固定，顶边 `p = 0` 且受 2 MPa 压力。注水四边辊轴、四边 `p = 0`，
-`Q = 0.1 m²/s`，初始缝宽 `0.001 m`，`G_c = 1e12` 用来阻止扩展。
-缝核一层单元的节点取 `v = 0`，积分点上 `g = 0`；`mechanics_floor = 1e-4`
-只进力学刚度，不进 `L_loc`。`dt = 1 s`、100 步与图的步数相同，Δt、`ℓ` 和
-单元尺寸正文没有给出。储存模量取常数 `M = 1/(φ c_f)`。达到迭代上限 300
-时记录并继续，不把复现出来的顶满当成任务失败。扫描线是过中心的竖直线，
-`x` 从顶边向下量。`--kappa` 只跑求解轴的 κ 扫描：`Lkappa` 四档和 `Lstar`，
-两个场景共 10 个任务，写入新的 `run_id`。
+V3 is the prefabricated crack. The fixed-stress scan runs consolidation and injection for each of eight weights. The fully coupled comparison is launched separately by `run_v3_mono.py`. Its results go to `results/v3_mono/` and do not overwrite `results/v3/`. The geometry follows Figures 1 and 4 of ARMA 25-498: width 30 m, height 15 m, and a centered horizontal crack of length 6 m. In consolidation the base is fixed, and the top has `p = 0` and a pressure of 2 MPa. In injection all four edges are on rollers and have `p = 0`, `Q = 0.1 m²/s`, the initial aperture is `0.001 m`, and `G_c = 1e12` is used to prevent growth. Nodes of the one-element crack core are set to `v = 0`, so `g = 0` at the quadrature points. `mechanics_floor = 1e-2` enters the mechanical stiffness only, and it does not enter `L_loc`. V4 and V5 still use `1e-4`. `dt = 1 s` and 100 steps match the step count of the figures. The paper does not give `Δt`, `ℓ`, or the element size. The storage modulus is the constant `M = 1/(φ c_f)`. Reaching the iteration cap of 300 is recorded and the run continues. A reproduced capped step is not treated as a task failure. The scanline is the vertical line through the center, and `x` is measured downward from the top. `--kappa` runs only the solver-axis `κ` scan: the four `Lkappa` floors and `Lstar`, 10 tasks over the two scenarios, written under new `run_id` values.
 
-V4 是第 4.3 节的静止 Sneddon 缝。图 7 的域是 90 m×60 m，四边辊轴，中心缝长
-2.2 m。`E = 1.7e10 Pa`、`ν = 0.2`、`α_m = 0`、`φ = 0`，压力 `1e5 Pa` 只加在
-`v = 0` 的缝核节点上，不求解流动。相场停在初始缝上。每个权重解一次力学，
-`n_iter` 记为 1。`L0` 和 `Lloc` 的动量系数相同。有效半长用式 (68)，`c_n`
-用本模型 `n = 2` 的 `1/2`，不是他们作图用的 AT1。`h = 0.1 m` 再加密到
-`0.05 m`，`ℓ/h` 取 4、2、1。加密网格是 1800×1200，`--max-runs 24` 只跑粗网格。
-这台机器内存放不下该网格的内存分解，加密档改用 MUMPS 外存分解，因子写到 `/tmp/v4-mumps`。
+V4 is the stationary Sneddon crack of Section 4.3. The domain of Figure 7 is 90 m×60 m, all four edges are on rollers, and the centered crack is 2.2 m long. `E = 1.7e10 Pa`, `ν = 0.2`, `α_m = 0`, and `φ = 0`. The pressure `1e5 Pa` is applied only on the crack-core nodes with `v = 0`, and the flow problem is not solved. The phase field stays on the initial crack. Each weight solves the mechanics once, and `n_iter` is recorded as 1. `L0` and `Lloc` use the same momentum coefficients. The effective half-length uses equation (68). `c_n` is the value `1/2` of this model with `n = 2`, not the AT1 value used in their figures. The mesh `h = 0.1 m` is refined to `0.05 m`, and `ℓ/h` is 4, 2, and 1. The fine mesh is 1800×1200, and `--max-runs 24` runs only the coarse mesh. This machine does not have enough memory for an in-core factorization of that mesh, so the fine level uses an out-of-core MUMPS factorization, with the factors written to `/tmp/v4-mumps`.
 
-V4b 是注水版 Sneddon，配置在 `configs/v4b_sneddon_injection.json`。几何、材料、
-注入和网格都与 V5 相同，只把 `G_c` 取成 `1e12` 阻止扩展，算到 0.5 s（14 步，破裂前）。
-缝口压力对照体积平衡解 `p = Q t E'/(2π a_eff²)`。开度剖面给两个误差：
-`opening_shape_l2` 用数值缝口压力的 Sneddon 椭圆，只看形状；`opening_balance_l2`
-用体积平衡压力，滤失和缝尖外的体积都算进去。同一次计算同时给出迭代次数和缝宽，
-论文主图由 V4b 画。`run_v4b.py` 跑 `L0`、`Lloc`、`Lkappa` 四档、`Lstar` 和 `Lk`
-的 `k = 1e-2, 1e-3`，共 9 个任务。
+V4b is the injected Sneddon crack, configured in `configs/v4b_sneddon_injection.json`. The geometry, material, injection, and mesh are the same as V5, except that `G_c` is set to `1e12` to prevent growth. The run stops at 0.5 s (14 steps, before breakdown). The mouth pressure is compared with the volume-balance solution `p = Q t E'/(2π a_eff²)`. The opening profile reports two errors: `opening_shape_l2` uses the Sneddon ellipse formed with the numerical mouth pressure and checks the shape only; `opening_balance_l2` uses the volume-balance pressure and includes leak-off and the volume outside the tip. The same calculation gives both the iteration count and the aperture, and the main paper figure is drawn from V4b. `run_v4b.py` runs `L0`, `Lloc`, the four `Lkappa` floors, `Lstar`, and `Lk` with `k = 1e-2, 1e-3`, 9 tasks in all. `run_v4b_mono.py` runs the no-storage fully coupled reference. `run_v4b_dt.py` halves the time step.
 
-V4b 和 V5 有两处偏离 You–Yoshioka 2023，都写在配置的 `source` 里。
-`initial_aperture = 1e-4 m` 只进渗透率，不进力学和缝体积；不加时缝宽为 0 的缝核
-没有导流能力，流体只能挤进缝口几个单元。`alpha_closure = false` 关掉 `α` 的闭合判据；
-`α_m = 0` 时这个判据让两排软缝核的中线节点只拉伸一排，储流量只计这一排，
-缝口压力和开度都只有体积平衡值的约 1%。
+The storage injection uses `configs/v4b_storage.json`: the geometry and mesh match V4b, with `α_m=1`, `φ_m=0.3`, and `c_f=1e-9`. The permeability normal is fixed to `e_y`, and the stiffness floor is `3e-3`. The no-storage V4b run still uses the principal-strain normal and `1e-4`. `run_v4b_storage.py` runs 7 fixed-stress tasks, and `--mono` adds one fully coupled reference. Results go to `results/v4b_storage/` and `results/v4b_storage_mono/`.
 
-V5 是第 4.4 节的韧性主导 KGD，半模型 45 m×120 m，初始缝长 2 m，缝口注入
-`Q/2`。`E = 17e9 Pa`、`ν = 0.2`、`α_m = 0`、`φ = 0`、`c_f = 0`、
-`μ = 1e-8 Pa·s`、`G_c = 300 N/m`、`ξ = 10`。`Km = 1e-18 m²`，
-与图 12–14(a) 的网格对照相同。`1e-19 m²` 的两步筛选已经出现零主元和迭代振荡。
-配置里仍是文献步长：前 10 步 `Δt = 0.01 s`，之后 `Δt = 0.1 s`，横轴到 10 s。
-网格是带状加密：粗网格 56×150（`h ≈ 0.8 m`），在 `x ≤ 16 m`、`|y - 60| ≤ 2 m`
-的带内加密 3 次到 `h = 0.1 m`（`a0/h = 20`、`ℓ/h = 4`），约 3.1 万个单元。
-权重由 V4b 决定：每步都在迭代上限内收敛、且 `opening_shape_l2 ≤ 0.1` 的才进 V5。
-`python3 run_v5.py` 把这些权重各算到 0.5 s（破裂前），每 10 次迭代打印残差。
-`python3 run_v5.py --propagate` 算到 2 s，越过约 0.8 s 的破裂。
-`python3 run_v5.py --full` 按配置算到 10 s，共 109 步。
-`history.csv` 另有破裂前的参照列 `pressure_sneddon`、`opening_sneddon` 和每步墙钟 `wall_s`。
-`solver.freeze_in_step` 打开后，渗透率里的缝宽和 `α` 的张开判据改用上一时间步的位移，默认关闭。
-解析半长从 0 起算，网格上的初始缝是 2 m。
-`steps.csv` 里的压力和开度列在 V5 是缝口值相对解析解的误差，时间曲线在 `history.csv`。
+V4b and V5 depart from You–Yoshioka 2023 in two places, both recorded in the configuration `source` fields. `initial_aperture = 1e-4 m` enters the permeability only, and it does not enter the mechanics or the crack volume. Without it, a crack core of zero aperture has no conductivity, and the fluid can enter only a few elements at the mouth. `alpha_closure = false` turns off the closure test in `α`. When `α_m = 0`, that test stretches only one of the two soft crack-core rows at the mid-line, the stored volume counts only that row, and the mouth pressure and the opening are only about 1% of the volume-balance values.
 
-V3–V5 的力学矩阵只在相场更新后组装和分解一次（`solver/linear.py`），
-同一相场下的固定应力迭代只重组右端项。压力矩阵依赖上一次位移，每次迭代仍重组。
-`solver.reuse_mechanics = false` 退回每次重组，用来核对。
+V5 is the toughness-dominated KGD case of Section 4.4. The half-model is 45 m×120 m, the initial crack is 2 m long, and fluid is injected at the mouth at `Q/2`. `E = 17e9 Pa`, `ν = 0.2`, `α_m = 0`, `φ = 0`, `c_f = 0`, `μ = 1e-8 Pa·s`, `G_c = 300 N/m`, and `ξ = 10`. `Km = 1e-18 m²`, the same value as the mesh comparison of Figures 12–14(a). A two-step screen at `1e-19 m²` already produced a zero pivot and iteration oscillation. The configuration keeps the literature time steps: `Δt = 0.01 s` for the first 10 steps, then `Δt = 0.1 s`, out to 10 s. The mesh is band-refined: a coarse mesh of 56×150 (`h ≈ 0.8 m`), refined three times to `h = 0.1 m` inside `x ≤ 16 m` and `|y - 60| ≤ 2 m` (`a0/h = 20`, `ℓ/h = 4`), about 31,000 elements. The weights are chosen by V4b: only a weight that converges within the iteration cap at every step and has `opening_shape_l2 ≤ 0.1` is passed to V5. `python3 run_v5.py` runs each of those weights to 0.5 s (before breakdown) and prints the residual every 10 iterations. `python3 run_v5.py --propagate` runs to 2 s, past breakdown at about 0.8 s. `python3 run_v5.py --full` follows the configuration to 10 s, 109 steps. `history.csv` also has the pre-breakdown reference columns `pressure_sneddon` and `opening_sneddon`, and the wall time `wall_s` of each step. When `solver.freeze_in_step` is on, the aperture in the permeability and the opening test in `α` use the displacement of the previous time step. The default is off. The analytical half-length starts from 0, and the initial crack on the mesh is 2 m. In V5 the pressure and opening columns of `steps.csv` are the mouth values relative to the analytical solution. The time histories are in `history.csv`.
 
-## 对照轴
+In V3–V5 the mechanics matrix is assembled and factorized once after a phase-field update (`solver/linear.py`). Fixed-stress iterations at the same phase field rebuild only the right-hand side. The pressure matrix depends on the previous displacement and is still rebuilt at every iteration. `solver.reuse_mechanics = false` returns to rebuilding every time, for checking.
 
-材料参数放在 `configs/base.json`，不随权重或耦合改变。V1 的柱长和载荷
-在 `configs/v1_consolidation.json`。V3 的几何在 `configs/v3_prefracture.json`。
-V4 的材料和几何在 `configs/v4_sneddon.json`，不用表 1 的 `E = 3e8 Pa`。
-V5 的材料和几何在 `configs/v5_kgd.json`，用的是第 4.4 节表 3，不是表 1。
+## Comparison axes
 
-- `weight` 分两条轴。
-  - 求解轴只改压力方程的稳定项，动量方程相同：`L0`、`Lloc`、`Lkappa`（`kappa = 1e-1, 1e-2, 1e-3, 1e-4`，
-    权重 `α²/(max(g, κ) K_dr)`）、`Lstar`（`κ* = E' h_e/(4 a K_dr)`，V5 每步按式 (70) 的缝长更新）。
-    `κ = 1` 回到 `L0`，`κ → 0` 回到 `Lloc`。`κ*` 是量级估计，不是收敛定理。
-  - 本构轴改动量方程，只用缝宽评判：`Lk`（`k = 1e-1, 1e-2, 1e-3, 1e-4`）、`Lmatch`（`b = 0, 1`）。
-- `coupling`：只在 V1、V2 比较 `one_pass`、`fixed_stress`、`monolithic`。没有 fixed-strain。V2 也只跑这三种，权重固定为 `L0`。
+Material parameters are in `configs/base.json` and do not change with the weight or the coupling. The V1 column length and load are in `configs/v1_consolidation.json`. The V3 geometry is in `configs/v3_prefracture.json`. The V4 material and geometry are in `configs/v4_sneddon.json`, and they do not use Table 1 with `E = 3e8 Pa`. The V5 material and geometry are in `configs/v5_kgd.json`, from Table 3 of Section 4.4, not from Table 1.
 
-平面应变的约化模量记为 `K_dr = lambda+mu`。相场约定 `v = 1` 完好，不可逆用历史场。
-三个场都是 P1，时间离散是向后 Euler。压力和位移的相对容差是 `1e-6`，迭代上限 `300`。
+- `weight` has two axes.
+  - The solver axis changes only the stabilization term of the pressure equation and leaves the momentum equation unchanged: `L0`, `Lloc`, `Lkappa` (`kappa = 1e-1, 1e-2, 1e-3, 1e-4`, weight `α²/(max(g, κ) K_dr)`), and `Lstar` (`κ* = E' h_e/(4 a K_dr)`; on V5 the half-length of equation (70) updates it at every step). `κ = 1` returns `L0`, and `κ → 0` returns `Lloc`. `κ*` is a magnitude estimate, not a convergence theorem.
+  - The constitutive axis changes the momentum equation and is judged only by the aperture: `Lk` (`k = 1e-1, 1e-2, 1e-3, 1e-4`) and `Lmatch` (`b = 0, 1`).
+- `coupling`: V1 and V2 compare `one_pass`, `fixed_stress`, and `monolithic`. There is no fixed-strain coupling. V2 also runs only these three, with the weight fixed at `L0`. The V3 fixed-stress scan still runs only `fixed_stress`. `run_v3_mono.py` by default runs one fully coupled consolidation and one fully coupled injection with the solver-axis constitutive law. `--constitutive-only` also runs the same-constitutive injection comparisons for `Lk` (`k = 1e-2`) and `Lmatch` (`b = 0`). A solver-axis task writes the weight field `Lloc` only so that it uses the same momentum equation as `L0`, `Lkappa`, and `Lstar`. The fully coupled pressure block does not use a stabilization weight.
 
-## 运行顺序
+The reduced plane-strain modulus is written `K_dr = lambda+mu`. The phase-field convention is `v = 1` intact, and irreversibility uses a history field. All three fields are P1, and the time discretization is backward Euler. The relative tolerance for pressure and displacement is `1e-6`, and the iteration cap is `300`.
 
-V1 的固结不过关，不跑 V3。Sneddon 缝宽不过关，不跑 V5。V4b 没有合格的权重，不跑 V5。
+## Run order
+
+If V1 consolidation does not pass, V3 is not run. If the Sneddon aperture does not pass, V5 is not run. If V4b has no acceptable weight, V5 is not run.
 
 ```bash
 python3 run_v1.py --dry-run
 python3 run_v2.py --dry-run
 python3 run_v3.py --dry-run
 python3 run_v3.py --kappa --dry-run
+python3 run_v3_mono.py --dry-run
+python3 run_v3_mono.py --constitutive-only --dry-run
+python3 run_v3_mono.py --relax-diag --dry-run
+python3 run_v3_mono.py --split-diag --dry-run
+python3 run_v3_mono.py --newton-diag --dry-run
+python3 run_v3_mono.py --newton-jac-diag --dry-run
+python3 run_v3_mono.py --newton-homotopy-diag --dry-run
+python3 run_v3_mono.py --dt-diag --dry-run
+python3 run_v3_mono.py --relax-strong-diag --dry-run
+python3 run_v3_mono.py --aitken-diag --dry-run
+python3 run_v3_mono.py --anderson-diag --dry-run
+python3 run_v3_mono.py --picard-homotopy-diag --dry-run
+python3 run_v3_mono.py --smooth-max-diag --dry-run
 python3 run_v4.py --dry-run
 python3 run_v4b.py --dry-run
+python3 run_v4b_storage.py --mono --dry-run
 python3 run_v5.py --dry-run
 python3 run_v5.py --propagate --dry-run
 python3 run_v5.py --full --dry-run
 ```
 
-`run_v1.py` 在无裂缝固结上跑三种耦合，权重固定为 `L0`。
-`run_v2.py` 在 Mandel 上跑同样的三种耦合。
-`run_v3.py` 在预制缝固结和注水上各跑八个权重，耦合保持迭代的固定应力。
-`run_v4.py` 跑八个权重、三档 `ℓ/h` 和两次网格，共 48 个任务。
-`run_v4b.py` 跑 9 个权重的注水 Sneddon。
-`run_v5.py` 默认把 V4b 合格的权重算到破裂前，`--propagate` 算到 2 s，`--full` 算到 10 s。
-`history.csv` 里有缝口压力、开度和半长，以及对应的解析值。
+`run_v1.py` runs the three couplings on crack-free consolidation, with the weight fixed at `L0`.
+`run_v2.py` runs the same three couplings on Mandel.
+`run_v3.py` runs eight weights on prefabricated-crack consolidation and injection, with the coupling kept as iterated fixed stress.
+`run_v3_mono.py` runs the fully coupled comparison with the same V3 configuration. The output is in `results/v3_mono/`.
+`--relax-diag` runs only the first 5 consolidation steps and applies a relaxation factor of 0.5 to the displacement that updates the permeability. The results go to `results/v3_mono_relax/`. This is a convergence diagnostic, not a reference for the paper.
+`--split-diag` runs only the first 5 consolidation steps and holds either the aperture or the principal direction at the displacement of the previous time step. The results go to `results/v3_mono_split/`. This is also a convergence diagnostic, not a reference for the paper.
+`--newton-diag` runs only the first 5 consolidation steps. The permeability in the residual uses the current displacement, and the system is solved with SNES. The results go to `results/v3_mono_newton/`. The original Picard fully coupled solve still uses `results/v3_mono/`.
+`--newton-jac-diag` keeps the original \(K\) in the residual and smooths only the aperture kink or the principal-direction kink in the Jacobian. The results go to `results/v3_mono_newton_jac/`. This does not change the discrete problem, and it is not a reference for the paper.
+`--newton-homotopy-diag` runs only the first 5 consolidation steps and continues from the frozen \(K(\mathbf{u}_n)\) to \(K(\mathbf{u})\). The residual and the Jacobian use the same \(K\), and the default line-search step cap is removed. If a step does not converge, later time steps stop. The results go to `results/v3_mono_newton_homotopy/`. Convergence checks both the displacement-block residual and the pressure-block residual. If the initial residual of one block is 0, the combined residual is the reference. This is also a convergence diagnostic, not a reference for the paper.
+`--dt-diag` runs only consolidation step 1 and reduces \(\Delta t\) to \(0.5\,\mathrm{s}\) and to \(0.1\,\mathrm{s}\). The tolerance and the iteration cap are unchanged. The results go to `results/v3_mono_dt/`. This is also a convergence diagnostic, not a reference for the paper.
+`--relax-strong-diag` runs only consolidation step 1 and sets the permeability-displacement relaxation factor to 0.2 and to 0.1. The tolerance and the iteration cap are unchanged. The results go to `results/v3_mono_relax_strong/`. This is also a convergence diagnostic, not a reference for the paper.
+`--aitken-diag` runs only consolidation step 1 and updates the permeability-displacement relaxation factor with the Aitken formula. The tolerance and the iteration cap are unchanged. The results go to `results/v3_mono_aitken/`. This is also a convergence diagnostic, not a reference for the paper.
+`--anderson-diag` runs only consolidation step 1 and updates the permeability displacement with Anderson mixing. The tolerance and the iteration cap are unchanged. The results go to `results/v3_mono_anderson/`. This is also a convergence diagnostic, not a reference for the paper.
+`--picard-homotopy-diag` runs only consolidation step 1 and continues from the frozen \(K(\mathbf{u}_n)\) to the \(K\) given by the lagged displacement. \(\theta=1\) returns the original Picard iteration. Pressures at intermediate \(\theta\) are not written into the paper. The results go to `results/v3_mono_picard_homotopy/`. This is also a convergence diagnostic, not a reference for the paper.
+`--smooth-max-diag` runs only consolidation step 1 and replaces \(\max(w,0)\) in the residual by \(\frac12\bigl(x+\sqrt{x^2+\varepsilon^2}\bigr)\), with default \(\varepsilon=10^{-8}\,\mathrm{m}\). The principal-direction formula is unchanged. This changes the discrete equation. The results go to `results/v3_mono_smooth_max/` and are not a reference for the paper.
+`run_v4.py` runs eight weights, three values of `ℓ/h`, and two meshes, 48 tasks in all.
+`run_v4b.py` runs the injected Sneddon crack for 9 weights.
+`run_v4b_storage.py` runs the 7 fixed-stress tasks of the storage injection. `--mono` also adds the fully coupled reference.
+`run_v5.py` by default runs the weights accepted by V4b up to breakdown. `--propagate` runs to 2 s, and `--full` runs to 10 s.
+`history.csv` contains the mouth pressure, the opening, and the half-length, together with the corresponding analytical values.
 
-已完成且记在 `results/summary.csv` 里的 `run_id` 会跳过。重算时加 `--force`。
-每个任务的有效配置写到 `results/<study>/<run_id>/effective_config.json`。
+A `run_id` that has finished and is recorded in `results/summary.csv` is skipped. Add `--force` to recompute. The effective configuration of each task is written to `results/<study>/<run_id>/effective_config.json`.
 
-## 结果表
+## Result tables
 
-`steps.csv` 的列是：
+The columns of `steps.csv` are:
 
 `step, time, n_iter, pressure_l2, aperture_u_plus_l2, aperture_opening_l2`
 
-`aperture_u_plus_l2` 是单侧法向位移相对 `u+` 的误差。
-`aperture_opening_l2` 是上下表面位移差相对 `2u+` 的误差。两列不要相加。
+`aperture_u_plus_l2` is the error of the one-sided normal displacement relative to `u+`.
+`aperture_opening_l2` is the error of the displacement jump between the upper and lower faces relative to `2u+`. The two columns are not added.
 
 ```bash
 python postprocess.py
 ```
 
-它把已有 `steps.csv` 的末步填回 `results/summary.csv`，不删除调度记录。
-`plot_results.plot_iteration_vs_aperture` 等 V4 有曲线后再实现。
+It writes the last step of the existing `steps.csv` files back into `results/summary.csv` and does not delete the schedule records.
+Paper curves are drawn from the existing result directories:
+
+```bash
+python3 plot_results.py
+```
+
+The model schematics used by the manuscript are already in `figures/`.
+The directory map is in `RESULTS.md`.
