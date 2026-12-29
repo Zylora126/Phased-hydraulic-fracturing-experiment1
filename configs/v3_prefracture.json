@@ -4,7 +4,7 @@
   "weight": {"name": "Lloc"},
   "coupling": "fixed_stress",
   "geometry": {
-    "source": "ARMA 25-498 图 1、图 4：宽 30 m、高 15 m。固结底边固定，顶边 p=0 且 σ=2 MPa；注水四边辊轴且四边 p=0。水平缝长 6 m，位于中心。正文没有给出 Δt、ℓ 和单元尺寸。",
+    "source": "ARMA 25-498 Figures 1 and 4: width 30 m, height 15 m. In consolidation the base is fixed, and the top has p=0 and sigma=2 MPa. In injection all four edges are on rollers and have p=0. The horizontal crack is 6 m long and centered. The paper does not give Delta t, ell, or the element size.",
     "length": 30.0,
     "height": 15.0,
     "traction": 2000000.0
@@ -20,29 +20,29 @@
     "v_core": 0.0,
     "g_floor": 1.0e-16,
     "core_band": true,
-    "mechanics_floor": 1.0e-4,
+    "mechanics_floor": 1.0e-2,
     "initial_aperture": 0.001,
-    "source": "6 m 和中心位置来自图 1(b)、图 4。core_band 让缝核单元节点为 0，积分点上 g=0。mechanics_floor 只进力学刚度，不进 L_loc。ℓ 不是文献给出的数。"
+    "source": "The length 6 m and the centered position come from Figures 1(b) and 4. core_band sets the crack-core element nodes to 0, so g=0 at the quadrature points. mechanics_floor enters the mechanical stiffness only, and it does not enter L_loc. V3 uses 1e-2: at 1e-4 the fully coupled Picard consolidation does not converge near closure of the crack core. ell is not a value given by the literature."
   },
   "injection": {
     "rate": 0.1,
     "radius": 0.05,
-    "source": "Q=0.1 m^2/s 和初始缝宽 0.001 m 来自 ARMA 25-498 第 5.3 节。半径小于一个单元时，源落到缝中心最近的单元上，积分仍等于 Q。"
+    "source": "Q=0.1 m^2/s and the initial aperture 0.001 m come from Section 5.3 of ARMA 25-498. When the radius is smaller than one element, the source is placed on the element nearest the crack center, and the integral is still equal to Q."
   },
   "time": {
     "dt": 1.0,
     "t_end": 100.0,
-    "note": "图 2 到图 5 的横轴是 100 步。正文没有 Δt。这里取 dt=1 s，步数与图一致，时间本身不是文献值。"
+    "note": "The horizontal axis of Figures 2 to 5 is 100 steps. The paper does not give Delta t. Here dt=1 s, the step count matches the figures, and the time itself is not a literature value."
   },
   "injection_time": {
     "dt": 1.0,
     "t_end": 100.0,
-    "note": "与固结同一约定：100 步，dt=1 s。Δt 不是文献值。"
+    "note": "The same convention as consolidation: 100 steps, dt=1 s. Delta t is not a literature value."
   },
   "mesh": {
     "nx": 120,
     "ny": 60,
-    "note": "h=0.25 m。12 m、18 m 和 y=7.5 m 都落在节点上。单元尺寸不是文献值。"
+    "note": "h=0.25 m. The coordinates 12 m, 18 m, and y=7.5 m all fall on nodes. The element size is not a literature value."
   },
   "phase": {
     "max_outer": 3

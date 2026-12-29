@@ -1,0 +1,57 @@
+{
+  "case": "v5",
+  "scenario": "sneddon_injection",
+  "weight": {"name": "Lloc"},
+  "coupling": "fixed_stress",
+  "geometry": {
+    "source": "Storage injection on a stationary crack: the geometry, injection, and mesh match V4b. Half-model 45 m x 120 m, initial crack length 2 m, mouth injection Q/2. G_c is set large, and the crack does not grow.",
+    "length": 45.0,
+    "height": 120.0,
+    "initial_length": 2.0,
+    "injection_rate": 0.002
+  },
+  "material": {
+    "E": 1.7e10,
+    "nu": 0.2,
+    "alpha_m": 1.0,
+    "porosity": 0.3,
+    "fluid_compressibility": 1.0e-9,
+    "permeability": 1.0e-18,
+    "viscosity": 1.0e-8,
+    "source": "E, nu, K_m, and the viscosity match V4b, so that the openings can be compared. alpha_m=1, phi_m=0.3, and c_f=1e-9 Pa^{-1} are taken from Table 1 of the paper. Table 1 values E=3e8 and K_m=2e-12 are not substituted. The storage modulus is M=1/(phi_m c_f), and no grain modulus is introduced."
+  },
+  "crack": {
+    "ell": 0.4,
+    "n": 2,
+    "xi": 10,
+    "Gc": 1.0e12,
+    "v_core": 0.0,
+    "g_floor": 1.0e-16,
+    "core_band": true,
+    "mechanics_floor": 3.0e-3,
+    "permeability_normal": "ey",
+    "initial_aperture": 1.0e-4,
+    "alpha_closure": false,
+    "source": "The geometry, mesh, w0, and closure switch match V4b. When alpha_m=1, alpha(v, tr epsilon) is identically 1. w0=1e-4 m enters the permeability only. The permeability normal is fixed to e_y of the horizontal crack: the principal-strain normal flips in the transition band, and the step-1 iteration does not stop. mechanics_floor=3e-3 floors the mechanical stiffness only. At 1e-4 the fixed-stress split has no usable weight. At 1e-2 the crack core is too stiff, and the opening zigzags. 3e-3 is the compromise for this storage scan. The no-storage V4b run still uses 1e-4."
+  },
+  "mesh": {
+    "nx": 56,
+    "ny": 150,
+    "band": {"x": [0.0, 16.0], "y": [58.0, 62.0], "levels": 3},
+    "source": "The same band-refined mesh as V4b. Inside the band, h=0.1 m."
+  },
+  "time": {
+    "first_dt": 0.01,
+    "first_steps": 10,
+    "dt": 0.1,
+    "t_end": 0.5,
+    "source": "Same as V4b, 14 steps, stopping before breakdown. With storage, the injected volume is no longer the crack volume, and the volume-balance pressure is recorded only."
+  },
+  "solver": {
+    "log_every": 10
+  },
+  "phase": {
+    "max_outer": 2,
+    "source": "The crack does not grow, and the phase field only needs to confirm that it does not move."
+  }
+}

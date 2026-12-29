@@ -3,7 +3,7 @@
   "weight": {"name": "L0"},
   "coupling": "fixed_stress",
   "geometry": {
-    "source": "You and Yoshioka 2023 预印本第 4.3 节和图 7。域 90 m×60 m，四边辊轴，中心水平缝 2.2 m。压力 1e5 Pa 只加在 v=0 的缝核节点上。这是给定压力的弹性张开，不求解流动。",
+    "source": "You and Yoshioka 2023 preprint, Section 4.3 and Figure 7. The domain is 90 m x 60 m, all four edges are on rollers, and the centered horizontal crack is 2.2 m long. The pressure 1e5 Pa is applied only on the crack-core nodes with v=0. This is an elastic opening at a prescribed pressure, and the flow problem is not solved.",
     "length": 90.0,
     "height": 60.0,
     "half_length": 1.1,
@@ -15,7 +15,7 @@
     "nu": 0.2,
     "alpha_m": 0.0,
     "porosity": 0.0,
-    "source": "第 4.3 节：E=1.7e10 Pa，ν=0.2，α_m=0，φ_m=0。不沿用表 1 的 E=3e8、ν=0、α_m=1。"
+    "source": "Section 4.3: E=1.7e10 Pa, nu=0.2, alpha_m=0, phi_m=0. Table 1 values E=3e8, nu=0, and alpha_m=1 are not used."
   },
   "crack": {
     "ell": 0.4,
@@ -24,17 +24,17 @@
     "g_floor": 1.0e-16,
     "core_band": true,
     "mechanics_floor": 1.0e-4,
-    "source": "缝核节点置 0，对应文中把 v=0 赋给裂缝单元。相场保持初始值，不扩展。mechanics_floor 只垫力学刚度，不进任何 L，也不是文献给出的数。ℓ=0.4 m 是 h=0.1 m 时的 4h。"
+    "source": "Crack-core nodes are set to 0, matching the paper assignment of v=0 on crack elements. The phase field keeps its initial value and does not grow. mechanics_floor only floors the mechanical stiffness, enters no weight L, and is not a value given by the literature. ell=0.4 m is 4h when h=0.1 m."
   },
   "mesh": {
     "nx": 900,
     "ny": 600,
-    "source": "h=0.1 m，使 2a0=2.2 m 落在节点上，半长上大约 11 个单元。正文说大约 20 个单元跨过初始缝即可。加密一档是 h=0.05 m，由 run_v4.py 覆盖 nx、ny。图 8 的 a0/h 和 ℓ/h 组合没有全部复现。"
+    "source": "h=0.1 m places 2a0=2.2 m on nodes, with about 11 elements along the half-length. The paper says that about 20 elements across the initial crack are enough. The refined level is h=0.05 m, and run_v4.py overrides nx and ny. Not every a0/h and ell/h combination of Figure 8 is reproduced."
   },
   "aperture": {
     "one_sided_reference": "u_plus",
     "opening_reference": "2*u_plus",
-    "effective_length": "式 (68)，c_n 用 n=2 的 1/2。他们的图用 AT1，所以 c_n 与图 8 不同。",
-    "sample": "缝上下距离一个单元的节点行。开度是这两行 uy 之差，单侧是开度的一半。"
+    "effective_length": "Equation (68), with c_n equal to 1/2 for n=2. Their figures use AT1, so c_n differs from Figure 8.",
+    "sample": "Node rows one element above and below the crack. The opening is the difference of uy on these two rows, and the one-sided value is half the opening."
   }
 }
