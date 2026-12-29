@@ -1,0 +1,202 @@
+[V3] coupling=fixed_stress scenario=injection weight=Lk。节点全为 0 的缝核单元 98/14400，core_band=True mechanics_floor=0.01 freeze_permeability=False freeze_closure=False freeze_opening=False freeze_normal=False newton_k=False newton_jac_opening=False newton_jac_normal=False newton_homotopy=False perm_relax=1 perm_aitken=False perm_anderson=False picard_homotopy=False smooth_max=False smooth_max_eps=1e-08
+[V3] 固定应力达到上限 300：压力增量 3.186e-03，位移增量 3.806e-03
+[V3] step=1 t=1 n_iter=300 outer=1 capped=1 point_p=1.327e+05 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.568e-03，位移增量 1.368e-03
+[V3] step=2 t=2 n_iter=300 outer=1 capped=1 point_p=2.568e+05 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.042e-03，位移增量 8.508e-04
+[V3] step=3 t=3 n_iter=300 outer=1 capped=1 point_p=3.787e+05 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 7.783e-04，位移增量 6.064e-04
+[V3] step=4 t=4 n_iter=300 outer=1 capped=1 point_p=4.968e+05 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 6.165e-04，位移增量 4.645e-04
+[V3] step=5 t=5 n_iter=300 outer=1 capped=1 point_p=6.115e+05 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 5.080e-04，位移增量 3.729e-04
+[V3] step=6 t=6 n_iter=300 outer=1 capped=1 point_p=7.232e+05 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 4.304e-04，位移增量 3.094e-04
+[V3] step=7 t=7 n_iter=300 outer=1 capped=1 point_p=8.323e+05 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.722e-04，位移增量 2.631e-04
+[V3] step=8 t=8 n_iter=300 outer=1 capped=1 point_p=9.390e+05 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.270e-04，位移增量 2.278e-04
+[V3] step=9 t=9 n_iter=300 outer=1 capped=1 point_p=1.043e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.909e-04，位移增量 2.002e-04
+[V3] step=10 t=10 n_iter=300 outer=1 capped=1 point_p=1.146e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.614e-04，位移增量 1.780e-04
+[V3] step=11 t=11 n_iter=300 outer=1 capped=1 point_p=1.246e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.369e-04，位移增量 1.598e-04
+[V3] step=12 t=12 n_iter=300 outer=1 capped=1 point_p=1.344e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.163e-04，位移增量 1.447e-04
+[V3] step=13 t=13 n_iter=300 outer=1 capped=1 point_p=1.440e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.986e-04，位移增量 1.318e-04
+[V3] step=14 t=14 n_iter=300 outer=1 capped=1 point_p=1.534e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.833e-04，位移增量 1.209e-04
+[V3] step=15 t=15 n_iter=300 outer=1 capped=1 point_p=1.626e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.699e-04，位移增量 1.114e-04
+[V3] step=16 t=16 n_iter=300 outer=1 capped=1 point_p=1.717e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.581e-04，位移增量 1.031e-04
+[V3] step=17 t=17 n_iter=300 outer=1 capped=1 point_p=1.805e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.477e-04，位移增量 9.577e-05
+[V3] step=18 t=18 n_iter=300 outer=1 capped=1 point_p=1.892e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.383e-04，位移增量 8.930e-05
+[V3] step=19 t=19 n_iter=300 outer=1 capped=1 point_p=1.977e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.300e-04，位移增量 8.352e-05
+[V3] step=20 t=20 n_iter=300 outer=1 capped=1 point_p=2.061e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.224e-04，位移增量 7.834e-05
+[V3] step=21 t=21 n_iter=300 outer=1 capped=1 point_p=2.142e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.155e-04，位移增量 7.366e-05
+[V3] step=22 t=22 n_iter=300 outer=1 capped=1 point_p=2.222e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.093e-04，位移增量 6.943e-05
+[V3] step=23 t=23 n_iter=300 outer=1 capped=1 point_p=2.301e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.035e-04，位移增量 6.557e-05
+[V3] step=24 t=24 n_iter=300 outer=1 capped=1 point_p=2.378e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 9.828e-05，位移增量 6.204e-05
+[V3] step=25 t=25 n_iter=300 outer=1 capped=1 point_p=2.453e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 9.343e-05，位移增量 5.881e-05
+[V3] step=26 t=26 n_iter=300 outer=1 capped=1 point_p=2.527e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 8.895e-05，位移增量 5.583e-05
+[V3] step=27 t=27 n_iter=300 outer=1 capped=1 point_p=2.599e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 8.479e-05，位移增量 5.309e-05
+[V3] step=28 t=28 n_iter=300 outer=1 capped=1 point_p=2.670e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 8.093e-05，位移增量 5.055e-05
+[V3] step=29 t=29 n_iter=300 outer=1 capped=1 point_p=2.739e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 7.734e-05，位移增量 4.819e-05
+[V3] step=30 t=30 n_iter=300 outer=1 capped=1 point_p=2.807e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 7.398e-05，位移增量 4.599e-05
+[V3] step=31 t=31 n_iter=300 outer=1 capped=1 point_p=2.874e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 7.083e-05，位移增量 4.395e-05
+[V3] step=32 t=32 n_iter=300 outer=1 capped=1 point_p=2.939e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 6.789e-05，位移增量 4.203e-05
+[V3] step=33 t=33 n_iter=300 outer=1 capped=1 point_p=3.003e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 6.512e-05，位移增量 4.024e-05
+[V3] step=34 t=34 n_iter=300 outer=1 capped=1 point_p=3.066e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 6.252e-05，位移增量 3.856e-05
+[V3] step=35 t=35 n_iter=300 outer=1 capped=1 point_p=3.127e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 6.006e-05，位移增量 3.699e-05
+[V3] step=36 t=36 n_iter=300 outer=1 capped=1 point_p=3.187e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 5.775e-05，位移增量 3.550e-05
+[V3] step=37 t=37 n_iter=300 outer=1 capped=1 point_p=3.246e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 5.556e-05，位移增量 3.410e-05
+[V3] step=38 t=38 n_iter=300 outer=1 capped=1 point_p=3.304e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 5.348e-05，位移增量 3.278e-05
+[V3] step=39 t=39 n_iter=300 outer=1 capped=1 point_p=3.360e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 5.152e-05，位移增量 3.153e-05
+[V3] step=40 t=40 n_iter=300 outer=1 capped=1 point_p=3.415e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 4.966e-05，位移增量 3.035e-05
+[V3] step=41 t=41 n_iter=300 outer=1 capped=1 point_p=3.470e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 4.789e-05，位移增量 2.923e-05
+[V3] step=42 t=42 n_iter=300 outer=1 capped=1 point_p=3.523e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 4.620e-05，位移增量 2.817e-05
+[V3] step=43 t=43 n_iter=300 outer=1 capped=1 point_p=3.574e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 4.460e-05，位移增量 2.716e-05
+[V3] step=44 t=44 n_iter=300 outer=1 capped=1 point_p=3.625e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 4.307e-05，位移增量 2.620e-05
+[V3] step=45 t=45 n_iter=300 outer=1 capped=1 point_p=3.675e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 4.162e-05，位移增量 2.528e-05
+[V3] step=46 t=46 n_iter=300 outer=1 capped=1 point_p=3.724e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 4.023e-05，位移增量 2.441e-05
+[V3] step=47 t=47 n_iter=300 outer=1 capped=1 point_p=3.771e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.890e-05，位移增量 2.358e-05
+[V3] step=48 t=48 n_iter=300 outer=1 capped=1 point_p=3.818e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.763e-05，位移增量 2.279e-05
+[V3] step=49 t=49 n_iter=300 outer=1 capped=1 point_p=3.864e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.641e-05，位移增量 2.203e-05
+[V3] step=50 t=50 n_iter=300 outer=1 capped=1 point_p=3.909e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.525e-05，位移增量 2.131e-05
+[V3] step=51 t=51 n_iter=300 outer=1 capped=1 point_p=3.952e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.413e-05，位移增量 2.062e-05
+[V3] step=52 t=52 n_iter=300 outer=1 capped=1 point_p=3.995e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.307e-05，位移增量 1.995e-05
+[V3] step=53 t=53 n_iter=300 outer=1 capped=1 point_p=4.037e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.204e-05，位移增量 1.932e-05
+[V3] step=54 t=54 n_iter=300 outer=1 capped=1 point_p=4.078e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.105e-05，位移增量 1.871e-05
+[V3] step=55 t=55 n_iter=300 outer=1 capped=1 point_p=4.118e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 3.011e-05，位移增量 1.813e-05
+[V3] step=56 t=56 n_iter=300 outer=1 capped=1 point_p=4.158e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.920e-05，位移增量 1.757e-05
+[V3] step=57 t=57 n_iter=300 outer=1 capped=1 point_p=4.196e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.832e-05，位移增量 1.703e-05
+[V3] step=58 t=58 n_iter=300 outer=1 capped=1 point_p=4.234e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.748e-05，位移增量 1.651e-05
+[V3] step=59 t=59 n_iter=300 outer=1 capped=1 point_p=4.271e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.667e-05，位移增量 1.601e-05
+[V3] step=60 t=60 n_iter=300 outer=1 capped=1 point_p=4.307e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.589e-05，位移增量 1.554e-05
+[V3] step=61 t=61 n_iter=300 outer=1 capped=1 point_p=4.343e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.514e-05，位移增量 1.507e-05
+[V3] step=62 t=62 n_iter=300 outer=1 capped=1 point_p=4.377e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.442e-05，位移增量 1.463e-05
+[V3] step=63 t=63 n_iter=300 outer=1 capped=1 point_p=4.411e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.372e-05，位移增量 1.420e-05
+[V3] step=64 t=64 n_iter=300 outer=1 capped=1 point_p=4.444e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.304e-05，位移增量 1.379e-05
+[V3] step=65 t=65 n_iter=300 outer=1 capped=1 point_p=4.477e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.239e-05，位移增量 1.340e-05
+[V3] step=66 t=66 n_iter=300 outer=1 capped=1 point_p=4.508e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.176e-05，位移增量 1.301e-05
+[V3] step=67 t=67 n_iter=300 outer=1 capped=1 point_p=4.540e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.115e-05，位移增量 1.264e-05
+[V3] step=68 t=68 n_iter=300 outer=1 capped=1 point_p=4.570e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.057e-05，位移增量 1.229e-05
+[V3] step=69 t=69 n_iter=300 outer=1 capped=1 point_p=4.600e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 2.000e-05，位移增量 1.194e-05
+[V3] step=70 t=70 n_iter=300 outer=1 capped=1 point_p=4.629e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.945e-05，位移增量 1.161e-05
+[V3] step=71 t=71 n_iter=300 outer=1 capped=1 point_p=4.657e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.892e-05，位移增量 1.129e-05
+[V3] step=72 t=72 n_iter=300 outer=1 capped=1 point_p=4.685e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.841e-05，位移增量 1.098e-05
+[V3] step=73 t=73 n_iter=300 outer=1 capped=1 point_p=4.713e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.791e-05，位移增量 1.068e-05
+[V3] step=74 t=74 n_iter=300 outer=1 capped=1 point_p=4.739e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.743e-05，位移增量 1.039e-05
+[V3] step=75 t=75 n_iter=300 outer=1 capped=1 point_p=4.766e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.697e-05，位移增量 1.010e-05
+[V3] step=76 t=76 n_iter=300 outer=1 capped=1 point_p=4.791e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.651e-05，位移增量 9.832e-06
+[V3] step=77 t=77 n_iter=300 outer=1 capped=1 point_p=4.816e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.608e-05，位移增量 9.568e-06
+[V3] step=78 t=78 n_iter=300 outer=1 capped=1 point_p=4.841e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.565e-05，位移增量 9.312e-06
+[V3] step=79 t=79 n_iter=300 outer=1 capped=1 point_p=4.865e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.524e-05，位移增量 9.065e-06
+[V3] step=80 t=80 n_iter=300 outer=1 capped=1 point_p=4.888e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.484e-05，位移增量 8.825e-06
+[V3] step=81 t=81 n_iter=300 outer=1 capped=1 point_p=4.911e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.446e-05，位移增量 8.593e-06
+[V3] step=82 t=82 n_iter=300 outer=1 capped=1 point_p=4.933e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.408e-05，位移增量 8.368e-06
+[V3] step=83 t=83 n_iter=300 outer=1 capped=1 point_p=4.955e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.372e-05，位移增量 8.149e-06
+[V3] step=84 t=84 n_iter=300 outer=1 capped=1 point_p=4.977e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.337e-05，位移增量 7.937e-06
+[V3] step=85 t=85 n_iter=300 outer=1 capped=1 point_p=4.998e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.303e-05，位移增量 7.732e-06
+[V3] step=86 t=86 n_iter=300 outer=1 capped=1 point_p=5.019e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.269e-05，位移增量 7.532e-06
+[V3] step=87 t=87 n_iter=300 outer=1 capped=1 point_p=5.039e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.237e-05，位移增量 7.339e-06
+[V3] step=88 t=88 n_iter=300 outer=1 capped=1 point_p=5.058e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.206e-05，位移增量 7.151e-06
+[V3] step=89 t=89 n_iter=300 outer=1 capped=1 point_p=5.078e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.175e-05，位移增量 6.969e-06
+[V3] step=90 t=90 n_iter=300 outer=1 capped=1 point_p=5.097e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.146e-05，位移增量 6.792e-06
+[V3] step=91 t=91 n_iter=300 outer=1 capped=1 point_p=5.115e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.117e-05，位移增量 6.620e-06
+[V3] step=92 t=92 n_iter=300 outer=1 capped=1 point_p=5.133e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.089e-05，位移增量 6.453e-06
+[V3] step=93 t=93 n_iter=300 outer=1 capped=1 point_p=5.151e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.062e-05，位移增量 6.290e-06
+[V3] step=94 t=94 n_iter=300 outer=1 capped=1 point_p=5.168e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.036e-05，位移增量 6.132e-06
+[V3] step=95 t=95 n_iter=300 outer=1 capped=1 point_p=5.185e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 1.010e-05，位移增量 5.979e-06
+[V3] step=96 t=96 n_iter=300 outer=1 capped=1 point_p=5.201e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 9.849e-06，位移增量 5.830e-06
+[V3] step=97 t=97 n_iter=300 outer=1 capped=1 point_p=5.218e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 9.606e-06，位移增量 5.685e-06
+[V3] step=98 t=98 n_iter=300 outer=1 capped=1 point_p=5.233e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 9.370e-06，位移增量 5.544e-06
+[V3] step=99 t=99 n_iter=300 outer=1 capped=1 point_p=5.249e+06 min_v=0.000e+00
+[V3] 固定应力达到上限 300：压力增量 9.140e-06，位移增量 5.407e-06
+[V3] step=100 t=100 n_iter=300 outer=1 capped=1 point_p=5.264e+06 min_v=0.000e+00
+[V3] scenario=injection coupling=fixed_stress weight=Lk steps=100 max_iter=300 capped_steps=100
